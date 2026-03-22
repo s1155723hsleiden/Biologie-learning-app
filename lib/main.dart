@@ -1,23 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:uxade_med1/screens/home_screen.dart';
+
 
 void main() {
-  runApp(MyApp());
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return const MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: HomePage(),
+      home: HomeScreen(difficulty: '',),
     );
   }
 }
 
+
 class HomePage extends StatefulWidget {
+  const HomePage({super.key, required String difficulty});
+
   @override
-  _HomePageState createState() => _HomePageState();
+  State<HomePage> createState() => _HomePageState();
 }
+
 
 class _HomePageState extends State<HomePage> {
   int _currentIndex = 0;
@@ -65,7 +73,7 @@ class _HomePageState extends State<HomePage> {
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.person),
-            label: "Profile",
+            label: "Profiel",
           ),
         ],
       ),
@@ -77,6 +85,8 @@ class _HomePageState extends State<HomePage> {
 // 🔹 HOME PAGE MET TABS
 //
 class HomeTabPage extends StatelessWidget {
+  const HomeTabPage({super.key});
+
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
@@ -106,6 +116,8 @@ class HomeTabPage extends StatelessWidget {
 // 🔹 POSTS PAGE MET TABS
 //
 class PostsTabPage extends StatelessWidget {
+  const PostsTabPage({super.key});
+
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
@@ -135,6 +147,8 @@ class PostsTabPage extends StatelessWidget {
 // 🔹 PROFILE PAGE MET TABS
 //
 class ProfileTabPage extends StatelessWidget {
+  const ProfileTabPage({super.key});
+
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
