@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:uxade_med1/const.dart';
-import 'package:uxade_med1/screens/minigame1.dart';
+import '../main_layout.dart';
+import 'game_screen.dart';
+import '../const.dart';
 
 class DifficultyScreen extends StatelessWidget {
   const DifficultyScreen({super.key});
@@ -9,46 +10,36 @@ class DifficultyScreen extends StatelessWidget {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => HomePage(difficulty: '',),
+        builder: (_) => GameScreen(difficulty: level),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: primaryColor,
-      body: Center(
+    return MainLayout(
+      currentIndex: 2,
+      child: Center(
         child: Container(
           padding: const EdgeInsets.all(20),
-          color: Colors.white,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-
-              Container(
-                color: secondaryColor,
-                padding: const EdgeInsets.all(10),
-                child: const Text(
-                  "STUDIESTAP",
-                  style: TextStyle(color: Colors.white, fontSize: 22),
+              const Text(
+                "Kies een niveau:",
+                style: TextStyle(
+                  color: headingColor,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
-
-              const SizedBox(height: 20),
-
-              const Text("Kies een niveau:"),
-
-              const SizedBox(height: 20),
-
+              const SizedBox(height: 40),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-
-                  _difficultyButton(context, "Easy", Colors.blue),
-                  _difficultyButton(context, "Medium", Colors.yellow),
-                  _difficultyButton(context, "Hard", Colors.red),
-
+                  _difficultyButton(context, "Makkelijk", Colors.blue),
+                  _difficultyButton(context, "Gemiddeld", Colors.yellow),
+                  _difficultyButton(context, "Moeilijk", Colors.red),
                 ],
               )
             ],
@@ -63,9 +54,19 @@ class DifficultyScreen extends StatelessWidget {
       onTap: () => selectDifficulty(context, label),
       child: Column(
         children: [
-          CircleAvatar(radius: 30, backgroundColor: color),
-          const SizedBox(height: 5),
-          Text(label),
+          CircleAvatar(
+            radius: 35,
+            backgroundColor: color,
+            child: const Icon(Icons.star, color: Colors.white),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            label,
+            style: const TextStyle(
+              color: headingColor,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
         ],
       ),
     );

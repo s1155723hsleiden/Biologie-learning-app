@@ -16,7 +16,6 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
 
-    // Adjust difficulty
     if (widget.difficulty == "Easy") {
       velocity = 4;
     } else if (widget.difficulty == "Medium") {
