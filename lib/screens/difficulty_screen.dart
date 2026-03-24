@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import '../const.dart';
 import '../main_layout.dart';
 import 'game_screen.dart';
-import '../const.dart';
 
 class DifficultyScreen extends StatelessWidget {
   const DifficultyScreen({super.key});
@@ -17,9 +17,23 @@ class DifficultyScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MainLayout(
-      currentIndex: 2,
-      child: Center(
+    // We use a Scaffold here because this screen is "pushed" on top of the main layout
+    return Scaffold(
+      backgroundColor: backgroundColor,
+      appBar: AppBar(
+        backgroundColor: secondaryColor,
+        elevation: 0,
+        centerTitle: true,
+        title: const Text(
+          "STUDIESTAP",
+          style: TextStyle(
+            color: textColor,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 1.2,
+          ),
+        ),
+      ),
+      body: Center(
         child: Container(
           padding: const EdgeInsets.all(20),
           child: Column(
@@ -45,6 +59,17 @@ class DifficultyScreen extends StatelessWidget {
             ],
           ),
         ),
+      ),
+      bottomNavigationBar: AppNavigationBar(
+        selectedIndex: 2, // Highlight the "Games" tab
+        onDestinationSelected: (index) {
+          // If the user clicks a tab, go back to the main layout and switch tab
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(builder: (_) => MainLayout(initialIndex: index)),
+            (route) => false,
+          );
+        },
       ),
     );
   }

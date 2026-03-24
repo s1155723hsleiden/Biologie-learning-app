@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../const.dart';
-import '../main_layout.dart';
 import 'difficulty_screen.dart';
 
 class GameMenuScreen extends StatelessWidget {
@@ -8,27 +7,24 @@ class GameMenuScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MainLayout(
-      currentIndex: 2,
-      child: SingleChildScrollView(
-        child: Column(
-          children: [
-            const SizedBox(height: 30),
-            const Text(
-              "Onze minigames!",
-              style: TextStyle(
-                color: headingColor,
-                fontSize: 18,
-                fontWeight: FontWeight.w500,
-              ),
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          const SizedBox(height: 30),
+          const Text(
+            "Onze minigames!",
+            style: TextStyle(
+              color: headingColor,
+              fontSize: 18,
+              fontWeight: FontWeight.w500,
             ),
-            const SizedBox(height: 20),
-            _gameCard(context, "Minigame 1"),
-            _gameCard(context, "Minigame 2"),
-            _gameCard(context, "Minigame 3"),
-            const SizedBox(height: 20),
-          ],
-        ),
+          ),
+          const SizedBox(height: 20),
+          _gameCard(context, "Minigame 1"),
+          _gameCard(context, "Minigame 2"),
+          _gameCard(context, "Minigame 3"),
+          const SizedBox(height: 20),
+        ],
       ),
     );
   }

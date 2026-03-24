@@ -1,41 +1,42 @@
 import 'package:flutter/material.dart';
 import '../const.dart';
-import '../screens/home_screen.dart';
-import '../screens/game_menu_screen.dart';
-import '../screens/leaderboard_screen.dart';
+import 'screens/home_screen.dart';
+import 'screens/game_menu_screen.dart';
+import 'screens/leaderboard_screen.dart';
+import 'screens/profile_screen.dart';
 
-class MainLayout extends StatelessWidget {
-  final Widget child;
-  final int currentIndex;
+class MainLayout extends StatefulWidget {
+  final int initialIndex;
+  const MainLayout({super.key, this.initialIndex = 1});
 
-  const MainLayout({
-    super.key,
-    required this.child,
-    required this.currentIndex,
-  });
+  @override
+  State<MainLayout> createState() => MainLayoutState();
+}
 
-  void _navigate(BuildContext context, int index) {
-    if (index == currentIndex) return;
+class MainLayoutState extends State<MainLayout> {
+  late int _selectedIndex;
+  late PageController _pageController;
 
-    Widget page;
+  @override
+  void initState() {
+    super.initState();
+    _selectedIndex = widget.initialIndex;
+    _pageController = PageController(initialPage: _selectedIndex);
+  }
 
-    switch (index) {
-      case 0:
-        page = const LeaderboardScreen();
-        break;
-      case 1:
-        page = const HomeScreen();
-        break;
-      case 2:
-        page = const GameMenuScreen();
-        break;
-      default:
-        page = const HomeScreen();
-    }
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
 
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => page),
+  void navigateToTab(int index) {
+    if (index == _selectedIndex) return;
+    
+    _pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
     );
   }
 
@@ -43,13 +44,11 @@ class MainLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: backgroundColor,
-
-      /// 🔝 HEADER
       appBar: AppBar(
         backgroundColor: secondaryColor,
         elevation: 0,
         centerTitle: true,
-        automaticallyImplyLeading: false, // Removes default back button if present
+        automaticallyImplyLeading: false,
         title: const Text(
           "STUDIESTAP",
           style: TextStyle(
@@ -59,28 +58,72 @@ class MainLayout extends StatelessWidget {
           ),
         ),
       ),
+      body: PageView(
+        controller: _pageController,
+        physics: const AlwaysScrollableScrollPhysics(),
+        onPageChanged: (index) {
+          setState(() {
+            _selectedIndex = index;
+          });
+        },
+        children: [
+          const LeaderboardScreen(),
+          HomeScreen(onGoToGames: () => navigateToTab(2)),
+          const GameMenuScreen(),
+          const ProfileScreen(),
+        ],
+      ),
+      bottomNavigationBar: AppNavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: navigateToTab,
+      ),
+    );
+  }
+}
 
-      body: child,
+class AppNavigationBar extends StatelessWidget {
+  final int selectedIndex;
+  final ValueChanged<int> onDestinationSelected;
 
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: currentIndex,
+  const AppNavigationBar({
+    super.key,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return NavigationBarTheme(
+      data: NavigationBarThemeData(
         backgroundColor: secondaryColor,
-        selectedItemColor: accentColor,
-        unselectedItemColor: textColor.withOpacity(0.7),
-        showUnselectedLabels: true,
-        onTap: (index) => _navigate(context, index),
-        items: const [
-          BottomNavigationBarItem(
+        indicatorColor: accentColor.withOpacity(0.8),
+        labelTextStyle: MaterialStateProperty.resolveWith((states) {
+          return const TextStyle(color: Colors.white, fontSize: 12);
+        }),
+        iconTheme: MaterialStateProperty.resolveWith((states) {
+          return const IconThemeData(color: Colors.white);
+        }),
+      ),
+      child: NavigationBar(
+        height: 70,
+        selectedIndex: selectedIndex,
+        onDestinationSelected: onDestinationSelected,
+        destinations: const [
+          NavigationDestination(
             icon: Icon(Icons.bar_chart),
             label: "Scorebord",
           ),
-          BottomNavigationBarItem(
+          NavigationDestination(
             icon: Icon(Icons.home),
             label: "Home",
           ),
-          BottomNavigationBarItem(
+          NavigationDestination(
             icon: Icon(Icons.videogame_asset),
             label: "Spellen",
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person),
+            label: "Profiel",
           ),
         ],
       ),
