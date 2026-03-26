@@ -32,7 +32,7 @@ class MainLayoutState extends State<MainLayout> {
 
   void navigateToTab(int index) {
     if (index == _selectedIndex) return;
-    
+
     _pageController.animateToPage(
       index,
       duration: const Duration(milliseconds: 300),
@@ -115,7 +115,7 @@ class AppNavigationBar extends StatelessWidget {
           ),
           NavigationDestination(
             icon: Icon(Icons.home),
-            label: "Home",
+            label: "Thuis",
           ),
           NavigationDestination(
             icon: Icon(Icons.videogame_asset),

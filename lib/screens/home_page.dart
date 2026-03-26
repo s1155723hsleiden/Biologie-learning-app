@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uxade_med1/const.dart';
+import 'package:uxade_med1/services/leaderboard_service.dart';
 
 class HomePage extends StatefulWidget {
   final String difficulty;
@@ -12,17 +14,28 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  final LeaderboardService _leaderboardService = LeaderboardService();
+  String? _username;
+
   @override
   void initState() {
     super.initState();
+    _loadUsername();
 
-    if (widget.difficulty == "Easy") {
+    if (widget.difficulty == "Easy" || widget.difficulty == "Makkelijk") {
       velocity = 4;
-    } else if (widget.difficulty == "Medium") {
+    } else if (widget.difficulty == "Medium" || widget.difficulty == "Gemiddeld") {
       velocity = 6;
     } else {
       velocity = 8;
     }
+  }
+
+  Future<void> _loadUsername() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      _username = prefs.getString('username');
+    });
   }
 
   // Player (bacteria) position and size
@@ -66,10 +79,7 @@ class _HomePageState extends State<HomePage> {
       // Check collision
       if (detectCollision()) {
         timer.cancel();
-        setState(() {
-          gameOver = true;
-          if (score > highscore) highscore = score;
-        });
+        _onGameOver();
         return;
       }
 
@@ -80,6 +90,18 @@ class _HomePageState extends State<HomePage> {
         barrierX -= 0.02;
       });
     });
+  }
+
+  void _onGameOver() {
+    setState(() {
+      gameOver = true;
+      if (score > highscore) highscore = score;
+    });
+
+    // Save highscore to Firestore
+    if (score > 0) {
+      _leaderboardService.saveHighScore(score);
+    }
   }
 
   /// Detects collision between player and barrier
@@ -136,7 +158,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: primaryColor, // 60%
+      backgroundColor: primaryColor,
       body: SafeArea(
         child: GestureDetector(
           onTap: () {
@@ -148,80 +170,59 @@ class _HomePageState extends State<HomePage> {
           },
           child: Stack(
             children: [
-
-              /// Game area
-              Container(
-                color: primaryColor,
-              ),
-
-              /// Score display
+              Container(color: primaryColor),
               Positioned(
                 top: 20,
                 left: 20,
-                child: Semantics(
-                  label: "Current score $score",
-                  child: Text(
-                    "Score: $score",
-                    style: const TextStyle(
-                      fontSize: 24,
-                      color: Colors.white,
-                    ),
-                  ),
+                child: Text(
+                  "Speler: ${_username ?? 'Gast'}\nScore: $score",
+                  style: const TextStyle(fontSize: 20, color: Colors.white),
                 ),
               ),
-
-              /// Game over overlay
               if (gameOver)
                 Center(
-                  child: Semantics(
-                    label: "Game Over. Jouw score is $score. Highscore is $highscore",
-                    child: Container(
-                      padding: const EdgeInsets.all(20),
-                      color: secondaryColor, // 30%
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Text(
-                            "GAME OVER",
-                            style: TextStyle(
-                              fontSize: 32,
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
+                  child: Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: secondaryColor,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text(
+                          "GAME OVER",
+                          style: TextStyle(fontSize: 32, color: Colors.white, fontWeight: FontWeight.bold),
+                        ),
+                        Text(
+                          "Score: $score\nHighscore: $highscore",
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 20, color: Colors.white),
+                        ),
+                        const SizedBox(height: 20),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            ElevatedButton(
+                              onPressed: startGame,
+                              child: const Text("Herstart"),
                             ),
-                          ),
-                          Text(
-                            "Score: $score\nHighscore: $highscore",
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 20,
-                              color: Colors.white,
+                            const SizedBox(width: 10),
+                            ElevatedButton(
+                              onPressed: () => Navigator.pop(context),
+                              child: const Text("Menu"),
                             ),
-                          ),
-                          const SizedBox(height: 20),
-
-                          /// Accessible restart button
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: accentColor, // 10%
-                            ),
-                            onPressed: startGame,
-                            child: const Text("Herstart"),
-                          )
-                        ],
-                      ),
+                          ],
+                        )
+                      ],
                     ),
                   ),
                 ),
-
-              /// Start screen
               if (!gameHasStarted)
                 const Center(
                   child: Text(
                     "Klik om te beginnen",
-                    style: TextStyle(
-                      fontSize: 26,
-                      color: Colors.white,
-                    ),
+                    style: TextStyle(fontSize: 26, color: Colors.white),
                   ),
                 ),
             ],
