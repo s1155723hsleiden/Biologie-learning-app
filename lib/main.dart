@@ -7,6 +7,7 @@ import 'firebase_options.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
@@ -41,4 +42,6 @@ class MyApp extends StatelessWidget {
       home: isLoggedIn ? const MainLayout() : const LoginScreen(),
     );
   }
+
+
 }

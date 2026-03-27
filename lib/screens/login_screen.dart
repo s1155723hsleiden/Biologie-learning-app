@@ -19,56 +19,65 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _login() async {
     final username = _usernameController.text.trim();
+
     if (username.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Vul een gebruikersnaam in")),
-      );
+      _showMessage("Vul een gebruikersnaam in");
       return;
     }
 
     setState(() => _isLoading = true);
 
     try {
-      // 1. Log anoniem in
+      // ✅ 1. Anonieme login
       final userCredential = await FirebaseAuth.instance.signInAnonymously();
       final user = userCredential.user;
 
-      if (user != null) {
-        // 2. Update displaynaam (voor de zekerheid)
-        await user.updateDisplayName(username);
-        
-        // 3. CRUCIAAL: Sla de naam direct op in de specifieke database 'uxademed1'
-        // Dit zorgt ervoor dat je ProfileScreen op Android niet meer "Onbekend" zegt.
-        await FirebaseFirestore.instanceFor(
-          app: Firebase.app(), 
-          databaseId: 'uxademed1'
-        ).collection('leaderboard').doc(user.uid).set({
-          'username': username,
-          'uid': user.uid,
-          'score': 0, 
-          'timestamp': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
+      if (user == null) throw Exception("User is null");
 
-        // 4. Bewaar lokaal
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString('username', username);
+      // ✅ 2. Display name updaten
+      await user.updateDisplayName(username);
 
-        if (mounted) {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (_) => const MainLayout()),
-          );
-        }
-      }
+      // ✅ 3. Firestore opslag
+      await FirebaseFirestore.instanceFor(
+        app: Firebase.app(),
+        databaseId: 'uxademed1',
+      ).collection('leaderboard').doc(user.uid).set({
+        'username': username,
+        'uid': user.uid,
+        'score': 0,
+        'timestamp': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+
+      // ✅ 4. Lokaal opslaan
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('username', username);
+
+      if (!mounted) return;
+
+      // ✅ 5. Navigatie
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const MainLayout()),
+      );
+
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Inloggen mislukt: $e")),
-        );
-      }
+      if (!mounted) return;
+      _showMessage("Inloggen mislukt: $e");
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  @override
+  void dispose() {
+    _usernameController.dispose(); // ✅ memory leak fix
+    super.dispose();
   }
 
   @override
@@ -76,19 +85,31 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       backgroundColor: backgroundColor,
       body: Padding(
-        padding: const EdgeInsets.all(30.0),
+        padding: const EdgeInsets.all(30),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.account_circle, size: 100, color: primaryColor),
+            const Icon(
+              Icons.account_circle,
+              size: 100,
+              color: primaryColor,
+            ),
             const SizedBox(height: 20),
+
             const Text(
               "Welkom bij StudieSTAP",
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
             ),
+
             const SizedBox(height: 10),
+
             const Text("Voer een gebruikersnaam in om te beginnen"),
+
             const SizedBox(height: 30),
+
             TextField(
               controller: _usernameController,
               decoration: InputDecoration(
@@ -100,7 +121,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 fillColor: Colors.white,
               ),
             ),
+
             const SizedBox(height: 20),
+
             SizedBox(
               width: double.infinity,
               height: 50,
@@ -115,9 +138,12 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: _isLoading
                     ? const CircularProgressIndicator(color: Colors.white)
                     : const Text(
-                        "Starten",
-                        style: TextStyle(fontSize: 18, color: Colors.white),
-                      ),
+                  "Starten",
+                  style: TextStyle(
+                    fontSize: 18,
+                    color: Colors.white,
+                  ),
+                ),
               ),
             ),
           ],
