@@ -4,44 +4,45 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 class LeaderboardService {
-  // Gebruik de specifieke database 'uxademed1'
   final _db = FirebaseFirestore.instanceFor(
       app: Firebase.app(),
       databaseId: 'uxademed1'
   );
 
-  // Zorg dat FirebaseAuth correct wordt aangeroepen
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  // Sla de highscore op gekoppeld aan de unieke User ID (veilig)
-  Future<void> saveHighScore(int score) async {
+  Future<void> saveHighScore(int newScore) async {
     try {
       final user = _auth.currentUser;
 
       if (user != null) {
-        FirebaseCrashlytics.instance.log("User ${user.uid} saving highscore: $score");
+        final docRef = _db.collection('leaderboard').doc(user.uid);
+        final doc = await docRef.get();
+        
+        int currentScore = 0;
+        if (doc.exists) {
+          final data = doc.data();
+          currentScore = data?['score'] ?? 0;
+        }
 
-        // Sla op onder de UID van de gebruiker om overschrijven door anderen te voorkomen
-        await _db.collection('leaderboard').doc(user.uid).set({
-          'username': user.displayName ?? "Anonieme Speler",
-          'score': score,
-          'uid': user.uid,
-          'timestamp': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
-      } else {
-        FirebaseCrashlytics.instance.log("Waarschuwing: Geen ingelogde gebruiker gevonden bij opslaan score.");
+        if (newScore > currentScore) {
+          FirebaseCrashlytics.instance.log("User ${user.uid} saving new highscore: $newScore");
+          await docRef.set({
+            'username': user.displayName ?? "Anonieme Speler",
+            'score': newScore,
+            'uid': user.uid,
+            'updatedAt': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true));
+        }
       }
     } catch (e, stack) {
-      // Dit is je automatische logboek voor de opdrachtgever:
-      FirebaseCrashlytics.instance.recordError(e, stack, reason: 'Highscore opslaan mislukt in database uxademed1');
+      FirebaseCrashlytics.instance.recordError(e, stack, reason: 'Highscore opslaan mislukt');
       rethrow;
     }
   }
 
-  // Alias voor compatibiliteit met andere bestanden
   Future<void> saveScore(int score) async => saveHighScore(score);
 
-  // Haal de top scores op voor het leaderboard
   Stream<QuerySnapshot> getTopScores() {
     return _db
         .collection('leaderboard')
