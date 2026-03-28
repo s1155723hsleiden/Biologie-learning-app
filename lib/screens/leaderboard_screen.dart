@@ -1,4 +1,4 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_firestore/cloud_firestore.dart' show QueryDocumentSnapshot, QuerySnapshot;
 import 'package:flutter/material.dart';
 import '../services/leaderboard_service.dart';
 
@@ -19,18 +19,24 @@ class LeaderboardScreen extends StatelessWidget {
         }
 
         final docs = snapshot.data?.docs ?? [];
-        final top3 = docs.take(3).toList();
+        final top3 = docs.take(16).toList();
 
         return Column(
           children: [
+            // Het podium (Top 3)
             _buildPodium(top3),
+
+            // De rest van de lijst
             Expanded(
               child: ListView.builder(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                itemCount: docs.length, // Toon alle spelers
+                itemCount: docs.length,
                 itemBuilder: (context, index) {
                   final data = docs[index].data() as Map<String, dynamic>;
-                  final rank = index + 1; // Start bij rank 1
+                  final rank = index + 1;
+
+                  // Haal de opgeslagen photoId op (uit LoginScreen), fallback naar 1
+                  final int photoId = data['photoId'] ?? (rank % 16) + 1;
 
                   // Kleurverloop voor de top 3
                   List<Color>? gradient;
@@ -43,6 +49,7 @@ class LeaderboardScreen extends StatelessWidget {
                     data['username'] ?? "Onbekend",
                     data['score'] ?? 0,
                     gradient,
+                    photoId, // Geef de photoId mee
                   );
                 },
               ),
@@ -78,26 +85,35 @@ class LeaderboardScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
+              // Nummer 2
               _podiumPillar(
                 height: 100,
                 rank: "2",
                 label: second?['score']?.toString() ?? "-",
                 name: second?['username'] ?? "",
+                // DEZELFDE SOM: (2 % 4) + 1
+                photoId: second?['photoId'] ?? (2 % 16) + 1,
               ),
               const SizedBox(width: 10),
+              // Nummer 1
               _podiumPillar(
                 height: 140,
                 rank: "1",
                 label: first?['score']?.toString() ?? "-",
                 name: first?['username'] ?? "",
                 hasCrown: true,
+                // DEZELFDE SOM: (1 % 4) + 1
+                photoId: first?['photoId'] ?? (1 % 16) + 1,
               ),
               const SizedBox(width: 10),
+              // Nummer 3
               _podiumPillar(
                 height: 80,
                 rank: "3",
                 label: third?['score']?.toString() ?? "-",
                 name: third?['username'] ?? "",
+                // DEZELFDE SOM: (3 % 4) + 1
+                photoId: third?['photoId'] ?? (3 % 16) + 1,
               ),
             ],
           ),
@@ -111,6 +127,7 @@ class LeaderboardScreen extends StatelessWidget {
     required String rank,
     required String label,
     required String name,
+    required int photoId, // photoId is nu verplicht
     bool hasCrown = false,
   }) {
     return Column(
@@ -118,8 +135,16 @@ class LeaderboardScreen extends StatelessWidget {
       children: [
         if (hasCrown)
           const Icon(Icons.workspace_premium, color: Colors.orange, size: 30),
-        const Icon(Icons.account_circle, color: Colors.white, size: 40),
-        Text(name, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+        CircleAvatar(
+          radius: 20,
+          backgroundColor: Colors.transparent,
+          backgroundImage: AssetImage('lib/images/profile$photoId.png'),
+        ),
+        Text(
+          name,
+          style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+          overflow: TextOverflow.ellipsis,
+        ),
         const SizedBox(height: 5),
         Container(
           width: 60,
@@ -149,7 +174,7 @@ class LeaderboardScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildLeaderboardItem(int rank, String name, int score, List<Color>? gradientColors) {
+  Widget _buildLeaderboardItem(int rank, String name, int score, List<Color>? gradientColors, int photoId) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       height: 60,
@@ -157,25 +182,25 @@ class LeaderboardScreen extends StatelessWidget {
         color: gradientColors == null ? const Color(0xFFE0E0E0) : null,
         gradient: gradientColors != null
             ? LinearGradient(
-                colors: gradientColors,
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-              )
+          colors: gradientColors,
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+        )
             : null,
         borderRadius: BorderRadius.circular(30),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 10),
       child: Row(
         children: [
-          Container(
-            padding: const EdgeInsets.all(2),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
+          Padding(
+            padding: const EdgeInsets.only(left: 5.0),
+            child: CircleAvatar(
+              radius: 22,
+              backgroundColor: Colors.transparent,
+              backgroundImage: AssetImage('lib/images/profile$photoId.png'),
             ),
-            child: const Icon(Icons.account_circle, color: Colors.grey, size: 40),
           ),
-          const SizedBox(width: 15),
+          const SizedBox(width: 15), // Afstand tussen foto en naam
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
