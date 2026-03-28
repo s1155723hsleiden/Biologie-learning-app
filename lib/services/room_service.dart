@@ -1,9 +1,13 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 class RoomService {
-  final _firestore = FirebaseFirestore.instance;
-  final _auth = FirebaseAuth.instance;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instanceFor(
+    app: Firebase.app(),
+    databaseId: 'uxademed1',
+  );
+  final FirebaseAuth _auth = FirebaseAuth.instance;
 
   Future<String> createRoom() async {
     final user = _auth.currentUser!;
@@ -16,6 +20,7 @@ class RoomService {
       ),
       'hostId': user.uid,
       'status': 'active',
+      'gameState': 'lobby',
     });
 
     return doc.id;
@@ -29,14 +34,16 @@ class RoomService {
 
     if (!room.exists) throw Exception("Room bestaat niet");
 
-    if (room['expiresAt'].toDate().isBefore(DateTime.now())) {
-      throw Exception("Room verlopen");
+    final data = room.data() as Map<String, dynamic>;
+    if ((data['expiresAt'] as Timestamp).toDate().isBefore(DateTime.now())) {
+      throw Exception("Room is verlopen");
     }
 
     await roomRef.collection('players').doc(user.uid).set({
       'nickname': nickname,
       'score': 0,
       'joinedAt': FieldValue.serverTimestamp(),
+      'uid': user.uid,
     });
   }
 
@@ -45,24 +52,27 @@ class RoomService {
         .collection('rooms')
         .doc(roomId)
         .collection('players')
+        .orderBy('score', descending: true)
         .snapshots();
   }
 
   Future<void> startGame(String roomId) async {
     await _firestore.collection('rooms').doc(roomId).update({
       'gameState': 'playing',
+      'status': 'playing',
       'startedAt': FieldValue.serverTimestamp(),
     });
   }
 
   Future<void> updateScore(String roomId, int score) async {
-    final uid = _auth.currentUser!.uid;
+    final user = _auth.currentUser;
+    if (user == null) return;
 
     await _firestore
         .collection('rooms')
         .doc(roomId)
         .collection('players')
-        .doc(uid)
+        .doc(user.uid)
         .update({
       'score': score,
     });
@@ -71,6 +81,4 @@ class RoomService {
   Stream<DocumentSnapshot> roomStream(String roomId) {
     return _firestore.collection('rooms').doc(roomId).snapshots();
   }
-
-
 }

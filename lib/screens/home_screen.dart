@@ -1,53 +1,112 @@
 import 'package:flutter/material.dart';
 import '../const.dart';
+import 'join_room_screen.dart';
+import 'lobby_screen.dart';
+import '../services/room_service.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   final VoidCallback? onGoToGames;
   const HomeScreen({super.key, this.onGoToGames});
 
   @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final RoomService _roomService = RoomService();
+
+  @override
   Widget build(BuildContext context) {
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Text(
-            "Welkom bij StudieSTAP",
-            style: TextStyle(
-              fontSize: 26,
-              color: headingColor,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 20),
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: Text(
-              "Welkom bij de workshop van ziekte tot zalf.",
-              textAlign: TextAlign.center,
-              style: TextStyle(color: headingColor),
-            ),
-          ),
-          const SizedBox(height: 30),
-          ElevatedButton(
-            onPressed: onGoToGames,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: primaryColor,
-              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(30),
-              ),
-            ),
-            child: const Text(
-              "Ga naar Games",
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text(
+              "Welkom bij StudieSTAP",
               style: TextStyle(
-                fontSize: 18,
-                color: Colors.white,
+                fontSize: 26,
+                color: headingColor,
                 fontWeight: FontWeight.bold,
               ),
             ),
+            const SizedBox(height: 20),
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text(
+                "Welkom bij de workshop van ziekte tot zalf.",
+                textAlign: TextAlign.center,
+                style: TextStyle(color: headingColor),
+              ),
+            ),
+            const SizedBox(height: 30),
+            
+            _buildHomeButton(
+              context,
+              "Speel Alleen",
+              primaryColor,
+              widget.onGoToGames,
+            ),
+            
+            const SizedBox(height: 15),
+            
+            _buildHomeButton(
+              context,
+              "Join een Room",
+              secondaryColor,
+              () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const JoinRoomScreen()),
+                );
+              },
+            ),
+            
+            const SizedBox(height: 15),
+            
+            _buildHomeButton(
+              context,
+              "Host een Room",
+              accentColor,
+              () async {
+                final roomId = await _roomService.createRoom();
+
+                if (!mounted) return;
+
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => RoomLobbyScreen(roomId: roomId),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHomeButton(BuildContext context, String text, Color color, VoidCallback? onPressed) {
+    return SizedBox(
+      width: 250,
+      child: ElevatedButton(
+        onPressed: onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: color,
+          padding: const EdgeInsets.symmetric(vertical: 15),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(30),
           ),
-        ],
+        ),
+        child: Text(
+          text,
+          style: const TextStyle(
+            fontSize: 18,
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
       ),
     );
   }

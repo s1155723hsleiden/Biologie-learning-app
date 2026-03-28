@@ -1,4 +1,3 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -56,35 +55,6 @@ class RoomLobbyScreen extends StatelessWidget {
                 );
               },
             ),
-          ),
-
-          StreamBuilder(
-            stream: service.roomStream(roomId),
-            builder: (context, snapshot) {
-              if (!snapshot.hasData) return const SizedBox();
-
-              final room = snapshot.data!;
-              final isHost =
-                  room['hostId'] == FirebaseAuth.instance.currentUser!.uid;
-
-              return Column(
-                children: [
-                  if (isHost)
-                    Padding(
-                      padding: const EdgeInsets.all(20.0),
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          minimumSize: const Size(double.infinity, 50),
-                        ),
-                        onPressed: () {
-                          service.startGame(roomId);
-                        },
-                        child: const Text("Start Game"),
-                      ),
-                    ),
-                ],
-              );
-            },
           ),
         ],
       ),

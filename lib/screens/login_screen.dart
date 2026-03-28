@@ -28,38 +28,40 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _isLoading = true);
 
     try {
-      // ✅ 1. Anonieme login
-      final userCredential = await FirebaseAuth.instance.signInAnonymously();
-      final user = userCredential.user;
+      // 1. Log anoniem in
+      await FirebaseAuth.instance.signInAnonymously();
 
-      if (user == null) throw Exception("User is null");
+      // Ensure we have the user instance
+      final user = FirebaseAuth.instance.currentUser;
 
-      // ✅ 2. Display name updaten
-      await user.updateDisplayName(username);
+      if (user != null) {
+        // 2. Update displaynaam
+        await user.updateDisplayName(username);
 
-      // ✅ 3. Firestore opslag
-      await FirebaseFirestore.instanceFor(
-        app: Firebase.app(),
-        databaseId: 'uxademed1',
-      ).collection('leaderboard').doc(user.uid).set({
-        'username': username,
-        'uid': user.uid,
-        'score': 0,
-        'timestamp': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+        // 3. Sla de naam direct op in de specifieke database 'uxademed1'
+        // Dit zorgt ervoor dat je ProfileScreen op Android niet meer "Onbekend" zegt.
+        await FirebaseFirestore.instanceFor(
+          app: Firebase.app(),
+          databaseId: 'uxademed1',
+        ).collection('leaderboard').doc(user.uid).set({
+          'username': username,
+          'score': 0,
+          'uid': user.uid,
+          'timestamp': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
 
-      // ✅ 4. Lokaal opslaan
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('username', username);
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('username', username);
 
-      if (!mounted) return;
+        if (!mounted) return;
 
-      // ✅ 5. Navigatie
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const MainLayout()),
-      );
-
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const MainLayout()),
+        );
+      } else {
+        throw Exception("FirebaseAuth kon geen gebruiker aanmaken.");
+      }
     } catch (e) {
       if (!mounted) return;
       _showMessage("Inloggen mislukt: $e");
@@ -76,7 +78,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void dispose() {
-    _usernameController.dispose(); // ✅ memory leak fix
+    _usernameController.dispose();
     super.dispose();
   }
 
