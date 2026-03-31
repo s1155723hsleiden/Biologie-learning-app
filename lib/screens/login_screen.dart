@@ -45,7 +45,7 @@ class _LoginScreenState extends State<LoginScreen> {
           'uid': user.uid,
           'score': 0, 
           'timestamp': FieldValue.serverTimestamp(),
-          'photoId': Random().nextInt(16) + 1,
+          'photoId': Random().nextInt(32) + 1,
         }, SetOptions(merge: true));
 
         // 4. Bewaar lokaal
