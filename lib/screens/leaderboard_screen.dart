@@ -19,7 +19,7 @@ class LeaderboardScreen extends StatelessWidget {
         }
 
         final docs = snapshot.data?.docs ?? [];
-        final top3 = docs.take(16).toList();
+        final top3 = docs.take(32).toList();
 
         return Column(
           children: [
@@ -36,7 +36,7 @@ class LeaderboardScreen extends StatelessWidget {
                   final rank = index + 1;
 
                   // Haal de opgeslagen photoId op (uit LoginScreen), fallback naar 1
-                  final int photoId = data['photoId'] ?? (rank % 16) + 1;
+                  final int photoId = data['photoId'] ?? (rank % 32) + 1;
 
                   // Kleurverloop voor de top 3
                   List<Color>? gradient;
@@ -92,7 +92,7 @@ class LeaderboardScreen extends StatelessWidget {
                 label: second?['score']?.toString() ?? "-",
                 name: second?['username'] ?? "",
                 // DEZELFDE SOM: (2 % 4) + 1
-                photoId: second?['photoId'] ?? (2 % 16) + 1,
+                photoId: second?['photoId'] ?? (2 % 32) + 1,
               ),
               const SizedBox(width: 10),
               // Nummer 1
@@ -103,7 +103,7 @@ class LeaderboardScreen extends StatelessWidget {
                 name: first?['username'] ?? "",
                 hasCrown: true,
                 // DEZELFDE SOM: (1 % 4) + 1
-                photoId: first?['photoId'] ?? (1 % 16) + 1,
+                photoId: first?['photoId'] ?? (1 % 32) + 1,
               ),
               const SizedBox(width: 10),
               // Nummer 3
@@ -113,7 +113,7 @@ class LeaderboardScreen extends StatelessWidget {
                 label: third?['score']?.toString() ?? "-",
                 name: third?['username'] ?? "",
                 // DEZELFDE SOM: (3 % 4) + 1
-                photoId: third?['photoId'] ?? (3 % 16) + 1,
+                photoId: third?['photoId'] ?? (3 % 32) + 1,
               ),
             ],
           ),
