@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -47,6 +49,7 @@ class _LoginScreenState extends State<LoginScreen> {
           'uid': user.uid,
           'score': 0, 
           'timestamp': FieldValue.serverTimestamp(),
+          'photoId': Random().nextInt(16) + 1,
         }, SetOptions(merge: true));
 
         // 4. Bewaar lokaal

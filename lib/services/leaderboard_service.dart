@@ -19,21 +19,39 @@ class LeaderboardService {
       final user = _auth.currentUser;
 
       if (user != null) {
-        FirebaseCrashlytics.instance.log("User ${user.uid} saving highscore: $score");
+        FirebaseCrashlytics.instance.log("User ${user.uid} attempting to save highscore: $score");
 
-        // Sla op onder de UID van de gebruiker om overschrijven door anderen te voorkomen
-        await _db.collection('leaderboard').doc(user.uid).set({
-          'username': user.displayName ?? "Anonieme Speler",
-          'score': score,
-          'uid': user.uid,
-          'timestamp': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
-      } else {
-        FirebaseCrashlytics.instance.log("Waarschuwing: Geen ingelogde gebruiker gevonden bij opslaan score.");
+        final userDocRef = _db.collection('leaderboard').doc(user.uid);
+
+        // Gebruik een transactie om de score veilig te vergelijken en updaten
+        await _db.runTransaction((transaction) async {
+          final snapshot = await transaction.get(userDocRef);
+
+          if (!snapshot.exists) {
+            // Gebruiker bestaat nog niet in leaderboard, maak hem aan
+            transaction.set(userDocRef, {
+              'username': user.displayName ?? "Anonieme Speler",
+              'score': score,
+              'uid': user.uid,
+              'timestamp': FieldValue.serverTimestamp(),
+              // We voegen photoId hier niet toe omdat LoginScreen dat al doet,
+              // maar SetOptions(merge: true) in de login voorkomt dat we dit overschrijven.
+            });
+          } else {
+            // Gebruiker bestaat al, check of de nieuwe score hoger is
+            final oldScore = snapshot.data()?['score'] ?? 0;
+
+            if (score > oldScore) {
+              transaction.update(userDocRef, {
+                'score': score,
+                'timestamp': FieldValue.serverTimestamp(),
+              });
+            }
+          }
+        });
       }
     } catch (e, stack) {
-      // Dit is je automatische logboek voor de opdrachtgever:
-      FirebaseCrashlytics.instance.recordError(e, stack, reason: 'Highscore opslaan mislukt in database uxademed1');
+      FirebaseCrashlytics.instance.recordError(e, stack, reason: 'Highscore vergelijken/opslaan mislukt');
       rethrow;
     }
   }
