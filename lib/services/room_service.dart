@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -9,11 +10,20 @@ class RoomService {
   );
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
+  String _generateRoomCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    final rnd = Random();
+    return String.fromCharCodes(Iterable.generate(
+        6, (_) => chars.codeUnitAt(rnd.nextInt(chars.length))));
+  }
+
   Future<String> createRoom() async {
     final user = _auth.currentUser!;
-    final doc = _firestore.collection('rooms').doc();
-
-    await doc.set({
+    String roomId = _generateRoomCode();
+    
+    final docRef = _firestore.collection('rooms').doc(roomId);
+    
+    await docRef.set({
       'createdAt': FieldValue.serverTimestamp(),
       'expiresAt': Timestamp.fromDate(
         DateTime.now().add(const Duration(hours: 2)),
@@ -23,16 +33,17 @@ class RoomService {
       'gameState': 'lobby',
     });
 
-    return doc.id;
+    return roomId;
   }
 
   Future<void> joinRoom(String roomId, String nickname) async {
     final user = _auth.currentUser!;
-    final roomRef = _firestore.collection('rooms').doc(roomId);
+    final normalizedId = roomId.trim().toUpperCase();
+    final roomRef = _firestore.collection('rooms').doc(normalizedId);
 
     final room = await roomRef.get();
 
-    if (!room.exists) throw Exception("Room bestaat niet");
+    if (!room.exists) throw Exception("Room $normalizedId bestaat niet");
 
     final data = room.data() as Map<String, dynamic>;
     if ((data['expiresAt'] as Timestamp).toDate().isBefore(DateTime.now())) {
@@ -50,17 +61,25 @@ class RoomService {
   Stream<QuerySnapshot> playersStream(String roomId) {
     return _firestore
         .collection('rooms')
-        .doc(roomId)
+        .doc(roomId.trim().toUpperCase())
         .collection('players')
         .orderBy('score', descending: true)
         .snapshots();
   }
 
   Future<void> startGame(String roomId) async {
-    await _firestore.collection('rooms').doc(roomId).update({
+    await _firestore.collection('rooms').doc(roomId.trim().toUpperCase()).update({
       'gameState': 'playing',
       'status': 'playing',
       'startedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  // ✅ New: Reset room to lobby state
+  Future<void> endGame(String roomId) async {
+    await _firestore.collection('rooms').doc(roomId.trim().toUpperCase()).update({
+      'gameState': 'lobby',
+      'status': 'active',
     });
   }
 
@@ -70,7 +89,7 @@ class RoomService {
 
     await _firestore
         .collection('rooms')
-        .doc(roomId)
+        .doc(roomId.trim().toUpperCase())
         .collection('players')
         .doc(user.uid)
         .update({
@@ -79,6 +98,6 @@ class RoomService {
   }
 
   Stream<DocumentSnapshot> roomStream(String roomId) {
-    return _firestore.collection('rooms').doc(roomId).snapshots();
+    return _firestore.collection('rooms').doc(roomId.trim().toUpperCase()).snapshots();
   }
 }

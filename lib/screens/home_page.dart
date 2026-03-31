@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uxade_med1/const.dart';
 import 'package:uxade_med1/services/leaderboard_service.dart';
+import 'package:uxade_med1/services/room_service.dart';
 
 class HomePage extends StatefulWidget {
   final String difficulty;
@@ -16,6 +17,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final LeaderboardService _leaderboardService = LeaderboardService();
+  final RoomService _roomService = RoomService();
   String? _username;
 
   // ✅ Const waardes (performance)
@@ -100,6 +102,10 @@ class _HomePageState extends State<HomePage> {
 
     if (score > 0) {
       await _leaderboardService.saveHighScore(score);
+      // Update room-specific score if playing in a room
+      if (widget.roomId != null) {
+        await _roomService.updateScore(widget.roomId!, score);
+      }
     }
   }
 
@@ -112,7 +118,7 @@ class _HomePageState extends State<HomePage> {
 
   /// Jump physics
   void jump() {
-    if (midJump) return;
+    if (midJump || gameOver) return;
 
     midJump = true;
     time = 0;
@@ -223,7 +229,10 @@ class _HomePageState extends State<HomePage> {
                             ),
                             const SizedBox(width: 10),
                             ElevatedButton(
-                              onPressed: () => Navigator.pop(context),
+                              onPressed: () {
+                                // Close the game screen and go back
+                                Navigator.pop(context);
+                              },
                               child: const Text("Menu"),
                             ),
                           ],

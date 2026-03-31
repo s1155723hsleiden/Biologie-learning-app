@@ -30,8 +30,8 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       // 1. Log anoniem in
       await FirebaseAuth.instance.signInAnonymously();
-
-      // Ensure we have the user instance
+      
+      // Zorg dat we de user instantie hebben
       final user = FirebaseAuth.instance.currentUser;
 
       if (user != null) {
@@ -39,7 +39,7 @@ class _LoginScreenState extends State<LoginScreen> {
         await user.updateDisplayName(username);
 
         // 3. Sla de naam direct op in de specifieke database 'uxademed1'
-        // Dit zorgt ervoor dat je ProfileScreen op Android niet meer "Onbekend" zegt.
+        // Gebruik de logica uit de snippet
         await FirebaseFirestore.instanceFor(
           app: Firebase.app(),
           databaseId: 'uxademed1',
@@ -47,14 +47,15 @@ class _LoginScreenState extends State<LoginScreen> {
           'username': username,
           'score': 0,
           'uid': user.uid,
-          'timestamp': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
+        });
 
+        // 4. Bewaar lokaal
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('username', username);
 
         if (!mounted) return;
 
+        // 5. Doorsturen naar de main layout
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (_) => const MainLayout()),
@@ -97,7 +98,6 @@ class _LoginScreenState extends State<LoginScreen> {
               color: primaryColor,
             ),
             const SizedBox(height: 20),
-
             const Text(
               "Welkom bij StudieSTAP",
               style: TextStyle(
@@ -105,13 +105,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-
             const SizedBox(height: 10),
-
             const Text("Voer een gebruikersnaam in om te beginnen"),
-
             const SizedBox(height: 30),
-
             TextField(
               controller: _usernameController,
               decoration: InputDecoration(
@@ -123,9 +119,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 fillColor: Colors.white,
               ),
             ),
-
             const SizedBox(height: 20),
-
             SizedBox(
               width: double.infinity,
               height: 50,
@@ -140,12 +134,12 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: _isLoading
                     ? const CircularProgressIndicator(color: Colors.white)
                     : const Text(
-                  "Starten",
-                  style: TextStyle(
-                    fontSize: 18,
-                    color: Colors.white,
-                  ),
-                ),
+                        "Starten",
+                        style: TextStyle(
+                          fontSize: 18,
+                          color: Colors.white,
+                        ),
+                      ),
               ),
             ),
           ],
