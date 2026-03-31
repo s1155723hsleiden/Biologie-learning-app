@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -18,58 +20,35 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isLoading = false;
 
   Future<void> _login() async {
-    final username = _usernameController.text.trim();
+    // De opgeloste code voor in je LoginScreen:
+final user = userCredential.user;
 
-    if (username.isEmpty) {
-      _showMessage("Vul een gebruikersnaam in");
-      return;
-    }
+if (user != null) {
+  // 1. Sla de gebruiker op in Firestore (Database: uxademed1)
+  await FirebaseFirestore.instanceFor(app: Firebase.app(), databaseId: 'uxademed1')
+      .collection('leaderboard')
+      .doc(user.uid)
+      .set({
+    'username': username,
+    'uid': user.uid,
+    'score': 0, // Beginscore voor nieuwe accounts
+    'timestamp': FieldValue.serverTimestamp(),
+    'photoId': Random().nextInt(16) + 1, // Willekeurige avatar ID (1-16)
+  }, SetOptions(merge: true));
 
-    setState(() => _isLoading = true);
+  // 2. Bewaar de naam ook lokaal voor snelle toegang
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString('username', username);
 
-    try {
-      // 1. Log anoniem in
-      await FirebaseAuth.instance.signInAnonymously();
-      
-      // Zorg dat we de user instantie hebben
-      final user = FirebaseAuth.instance.currentUser;
-
-      if (user != null) {
-        // 2. Update displaynaam
-        await user.updateDisplayName(username);
-
-        // 3. Sla de naam direct op in de specifieke database 'uxademed1'
-        // Gebruik de logica uit de snippet
-        await FirebaseFirestore.instanceFor(
-          app: Firebase.app(),
-          databaseId: 'uxademed1',
-        ).collection('leaderboard').doc(user.uid).set({
-          'username': username,
-          'score': 0,
-          'uid': user.uid,
-        });
-
-        // 4. Bewaar lokaal
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString('username', username);
-
-        if (!mounted) return;
-
-        // 5. Doorsturen naar de main layout
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const MainLayout()),
-        );
-      } else {
-        throw Exception("FirebaseAuth kon geen gebruiker aanmaken.");
-      }
-    } catch (e) {
-      if (!mounted) return;
-      _showMessage("Inloggen mislukt: $e");
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
+  if (mounted) {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const MainLayout()),
+    );
   }
+}
+        
+        
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
