@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uxade_med1/const.dart';
 import 'package:uxade_med1/services/leaderboard_service.dart';
+import 'package:uxade_med1/services/room_service.dart';
 
 class HomePage extends StatefulWidget {
   final String difficulty;
+  final String? roomId;
 
-  const HomePage({super.key, required this.difficulty});
+  const HomePage({super.key, required this.difficulty, this.roomId});
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -15,13 +17,39 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final LeaderboardService _leaderboardService = LeaderboardService();
+  final RoomService _roomService = RoomService();
   String? _username;
+
+  // ✅ Const waardes (performance)
+  static const double bacteriaWidth = 0.2;
+  static const double bacteriaHeight = 0.4;
+  static const double barrierWidth = 0.1;
+  static const double barrierHeight = 0.4;
+  static const double gravity = 9.8;
+
+  // Variabelen
+  double bacteriaX = -0.5;
+  double bacteriaY = 1;
+  double barrierX = 1;
+  double barrierY = 1;
+  double time = 0;
+  double velocity = 5;
+
+  // Game state
+  bool gameHasStarted = false;
+  bool midJump = false;
+  bool gameOver = false;
+  int score = 0;
+  int highscore = 0;
+
+  Timer? gameTimer;
 
   @override
   void initState() {
     super.initState();
     _loadUsername();
 
+    // ✅ Difficulty bepaalt snelheid
     if (widget.difficulty == "Easy" || widget.difficulty == "Makkelijk") {
       velocity = 4;
     } else if (widget.difficulty == "Medium" || widget.difficulty == "Gemiddeld") {
@@ -38,33 +66,7 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-  // Player (bacteria) position and size
-  double bacteriaX = -0.5;
-  double bacteriaY = 1;
-  double bacteriaWidth = 0.2;
-  double bacteriaHeight = 0.4;
-
-  // Barrier position and size
-  double barrierX = 1;
-  double barrierY = 1;
-  double barrierWidth = 0.1;
-  double barrierHeight = 0.4;
-
-  // Physics variables
-  double time = 0;
-  double gravity = 9.8;
-  double velocity = 5;
-
-  // Game state
-  bool gameHasStarted = false;
-  bool midJump = false;
-  bool gameOver = false;
-  int score = 0;
-  int highscore = 0;
-
-  Timer? gameTimer;
-
-  /// Starts the game loop
+  /// Start game
   void startGame() {
     gameTimer?.cancel();
 
@@ -72,11 +74,11 @@ class _HomePageState extends State<HomePage> {
       gameHasStarted = true;
       gameOver = false;
       score = 0;
+      barrierX = 1; // reset positie
+      bacteriaY = 1;
     });
 
     gameTimer = Timer.periodic(const Duration(milliseconds: 16), (timer) {
-
-      // Check collision
       if (detectCollision()) {
         timer.cancel();
         _onGameOver();
@@ -92,28 +94,31 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-  void _onGameOver() {
+  void _onGameOver() async {
     setState(() {
       gameOver = true;
       if (score > highscore) highscore = score;
     });
 
-    // Save highscore to Firestore
     if (score > 0) {
-      _leaderboardService.saveHighScore(score);
+      await _leaderboardService.saveHighScore(score);
+      // Update room-specific score if playing in a room
+      if (widget.roomId != null) {
+        await _roomService.updateScore(widget.roomId!, score);
+      }
     }
   }
 
-  /// Detects collision between player and barrier
+  /// Collision detectie
   bool detectCollision() {
     return (bacteriaX + bacteriaWidth > barrierX &&
         bacteriaX < barrierX + barrierWidth &&
         bacteriaY + bacteriaHeight > barrierY);
   }
 
-  /// Handles jump logic with simple physics
+  /// Jump physics
   void jump() {
-    if (midJump) return; // Prevent double jump
+    if (midJump || gameOver) return;
 
     midJump = true;
     time = 0;
@@ -137,14 +142,12 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-  /// Resets barrier position
   void loopBarriers() {
     if (barrierX < -1.2) {
       barrierX = 1.2;
     }
   }
 
-  /// Updates score over time
   void updateScore() {
     score++;
   }
@@ -170,15 +173,25 @@ class _HomePageState extends State<HomePage> {
           },
           child: Stack(
             children: [
-              Container(color: primaryColor),
+              // ✅ Sneller dan Container
+              const ColoredBox(
+                color: primaryColor,
+                child: SizedBox.expand(),
+              ),
+
               Positioned(
                 top: 20,
                 left: 20,
                 child: Text(
                   "Speler: ${_username ?? 'Gast'}\nScore: $score",
-                  style: const TextStyle(fontSize: 20, color: Colors.white),
+                  style: const TextStyle(
+                    fontSize: 20,
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
+
               if (gameOver)
                 Center(
                   child: Container(
@@ -192,12 +205,19 @@ class _HomePageState extends State<HomePage> {
                       children: [
                         const Text(
                           "GAME OVER",
-                          style: TextStyle(fontSize: 32, color: Colors.white, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            fontSize: 32,
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         Text(
                           "Score: $score\nHighscore: $highscore",
                           textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 20, color: Colors.white),
+                          style: const TextStyle(
+                            fontSize: 20,
+                            color: Colors.white,
+                          ),
                         ),
                         const SizedBox(height: 20),
                         Row(
@@ -209,7 +229,10 @@ class _HomePageState extends State<HomePage> {
                             ),
                             const SizedBox(width: 10),
                             ElevatedButton(
-                              onPressed: () => Navigator.pop(context),
+                              onPressed: () {
+                                // Close the game screen and go back
+                                Navigator.pop(context);
+                              },
                               child: const Text("Menu"),
                             ),
                           ],
@@ -218,11 +241,16 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
                 ),
+
               if (!gameHasStarted)
                 const Center(
                   child: Text(
                     "Klik om te beginnen",
-                    style: TextStyle(fontSize: 26, color: Colors.white),
+                    style: TextStyle(
+                      fontSize: 26,
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
             ],

@@ -20,58 +20,46 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isLoading = false;
 
   Future<void> _login() async {
-    final username = _usernameController.text.trim();
-    if (username.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Vul een gebruikersnaam in")),
-      );
-      return;
-    }
+    // De opgeloste code voor in je LoginScreen:
+final user = userCredential.user;
 
-    setState(() => _isLoading = true);
+if (user != null) {
+  // 1. Sla de gebruiker op in Firestore (Database: uxademed1)
+  await FirebaseFirestore.instanceFor(app: Firebase.app(), databaseId: 'uxademed1')
+      .collection('leaderboard')
+      .doc(user.uid)
+      .set({
+    'username': username,
+    'uid': user.uid,
+    'score': 0, // Beginscore voor nieuwe accounts
+    'timestamp': FieldValue.serverTimestamp(),
+    'photoId': Random().nextInt(16) + 1, // Willekeurige avatar ID (1-16)
+  }, SetOptions(merge: true));
 
-    try {
-      // 1. Log anoniem in
-      final userCredential = await FirebaseAuth.instance.signInAnonymously();
-      final user = userCredential.user;
+  // 2. Bewaar de naam ook lokaal voor snelle toegang
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString('username', username);
 
-      if (user != null) {
-        // 2. Update displaynaam (voor de zekerheid)
-        await user.updateDisplayName(username);
+  if (mounted) {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const MainLayout()),
+    );
+  }
+}
         
-        // 3. CRUCIAAL: Sla de naam direct op in de specifieke database 'uxademed1'
-        // Dit zorgt ervoor dat je ProfileScreen op Android niet meer "Onbekend" zegt.
-        await FirebaseFirestore.instanceFor(
-          app: Firebase.app(), 
-          databaseId: 'uxademed1'
-        ).collection('leaderboard').doc(user.uid).set({
-          'username': username,
-          'uid': user.uid,
-          'score': 0, 
-          'timestamp': FieldValue.serverTimestamp(),
-          'photoId': Random().nextInt(16) + 1,
-        }, SetOptions(merge: true));
+        
 
-        // 4. Bewaar lokaal
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString('username', username);
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
 
-        if (mounted) {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (_) => const MainLayout()),
-          );
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Inloggen mislukt: $e")),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    super.dispose();
   }
 
   @override
@@ -79,15 +67,22 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       backgroundColor: backgroundColor,
       body: Padding(
-        padding: const EdgeInsets.all(30.0),
+        padding: const EdgeInsets.all(30),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.account_circle, size: 100, color: primaryColor),
+            const Icon(
+              Icons.account_circle,
+              size: 100,
+              color: primaryColor,
+            ),
             const SizedBox(height: 20),
             const Text(
               "Welkom bij StudieSTAP",
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 10),
             const Text("Voer een gebruikersnaam in om te beginnen"),
@@ -119,7 +114,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     ? const CircularProgressIndicator(color: Colors.white)
                     : const Text(
                         "Starten",
-                        style: TextStyle(fontSize: 18, color: Colors.white),
+                        style: TextStyle(
+                          fontSize: 18,
+                          color: Colors.white,
+                        ),
                       ),
               ),
             ),
