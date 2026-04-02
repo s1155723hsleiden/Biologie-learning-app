@@ -36,7 +36,6 @@ class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
       ),
       body: Stack(
         children: [
-          // 🚀 Luister naar de game status
           StreamBuilder<DocumentSnapshot>(
             stream: _service.roomStream(widget.roomId),
             builder: (context, snapshot) {
@@ -45,7 +44,6 @@ class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
                 final gameState = data['gameState'];
                 final startedAt = data['startedAt'] as Timestamp?;
 
-                // Navigeer alleen als de game op 'playing' staat én het een nieuwe sessie is
                 if (gameState == 'playing' && 
                     !_isNavigating && 
                     startedAt != null && 
@@ -65,7 +63,6 @@ class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
                           ),
                         ),
                       ).then((_) {
-                        // Zodra we terugkomen uit de game (bijv. via Menu knop), reset de navigatie vlag
                         if (mounted) {
                           setState(() {
                             _isNavigating = false;
@@ -114,19 +111,27 @@ class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
                     if (!snapshot.hasData) {
                       return const Center(child: CircularProgressIndicator());
                     }
+
                     final players = snapshot.data!.docs;
+
                     return ListView.builder(
                       itemCount: players.length,
                       itemBuilder: (context, index) {
                         final data = players[index].data() as Map<String, dynamic>;
+
                         return ListTile(
-                          leading: const CircleAvatar(
-                            backgroundColor: primaryColor,
-                            child: Icon(Icons.person, color: Colors.white),
+                          leading: CircleAvatar(
+                            backgroundColor: Colors.transparent,
+                            backgroundImage: AssetImage(
+                              'lib/images/profile${data['photoId'] ?? 1}.png',
+                            ),
                           ),
                           title: Text(
-                            data['nickname'] ?? "Onbekend", 
-                            style: const TextStyle(color: headingColor),
+                            data['nickname'] ?? "Onbekend",
+                            style: const TextStyle(
+                                color: headingColor,
+                                fontWeight: FontWeight.bold
+                            ),
                           ),
                           trailing: Text(
                             "Score: ${data['score'] ?? 0}",

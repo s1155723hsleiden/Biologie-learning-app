@@ -20,7 +20,9 @@ class RoomService {
   Future<String> createRoom() async {
     final user = _auth.currentUser!;
     String roomId = _generateRoomCode();
-    
+
+    final userDoc = await _firestore.collection('leaderboard').doc(user.uid).get();
+    final int photoId = userDoc.data()?['photoId'] ?? 1;
     final docRef = _firestore.collection('rooms').doc(roomId);
     
     await docRef.set({
@@ -42,7 +44,6 @@ class RoomService {
     final roomRef = _firestore.collection('rooms').doc(normalizedId);
 
     final room = await roomRef.get();
-
     if (!room.exists) throw Exception("Room $normalizedId bestaat niet");
 
     final data = room.data() as Map<String, dynamic>;
@@ -50,11 +51,16 @@ class RoomService {
       throw Exception("Room is verlopen");
     }
 
+    final userDoc = await _firestore.collection('leaderboard').doc(user.uid).get();
+    final int photoId = userDoc.data()?['photoId'] ?? 1;
+
+
     await roomRef.collection('players').doc(user.uid).set({
       'nickname': nickname,
       'score': 0,
       'joinedAt': FieldValue.serverTimestamp(),
       'uid': user.uid,
+      'photoId': photoId,
     });
   }
 
@@ -75,7 +81,6 @@ class RoomService {
     });
   }
 
-  // ✅ New: Reset room to lobby state
   Future<void> endGame(String roomId) async {
     await _firestore.collection('rooms').doc(roomId.trim().toUpperCase()).update({
       'gameState': 'lobby',
