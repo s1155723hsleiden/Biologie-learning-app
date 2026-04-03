@@ -55,8 +55,9 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
     return Scaffold(
       backgroundColor: backgroundColor,
       appBar: AppBar(
-        title: const Text("Join Room"),
+        title: const Text("Join Room", style: TextStyle(color: textColor)),
         backgroundColor: secondaryColor,
+        iconTheme: const IconThemeData(color: textColor),
       ),
       body: SingleChildScrollView(
         child: Column(

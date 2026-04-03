@@ -27,10 +27,10 @@ class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
     return Scaffold(
       backgroundColor: backgroundColor,
       appBar: AppBar(
-        title: const Text("Lobby"),
+        title: const Text("Lobby", style: TextStyle(color: textColor)),
         backgroundColor: secondaryColor,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(Icons.arrow_back, color: textColor),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
