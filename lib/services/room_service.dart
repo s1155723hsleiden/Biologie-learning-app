@@ -100,6 +100,8 @@ class RoomService {
     });
   }
 
+
+
   Future<void> updateScore(String roomId, int score) async {
     final user = _auth.currentUser;
     if (user == null) return;
