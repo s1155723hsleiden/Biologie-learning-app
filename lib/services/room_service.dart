@@ -19,18 +19,30 @@ class RoomService {
 
   Future<String> createRoom() async {
     final user = _auth.currentUser!;
-    String roomId = _generateRoomCode();
+    final String roomId = _generateRoomCode();
+    final now = DateTime.now();
 
-    final userDoc = await _firestore.collection('leaderboard').doc(user.uid).get();
+
+    final userDoc =
+    await _firestore.collection('leaderboard').doc(user.uid).get();
+
     final int photoId = userDoc.data()?['photoId'] ?? 1;
-    final docRef = _firestore.collection('rooms').doc(roomId);
-    
-    await docRef.set({
+
+    await _firestore.collection('rooms').doc(roomId).set({
       'createdAt': FieldValue.serverTimestamp(),
+
+
       'expiresAt': Timestamp.fromDate(
-        DateTime.now().add(const Duration(hours: 2)),
+        now.add(const Duration(hours: 2)),
       ),
+
+      'deleteAt': Timestamp.fromDate(
+        now.add(const Duration(days: 1)),
+      ),
+
       'hostId': user.uid,
+      'hostPhotoId': photoId,
+
       'status': 'active',
       'gameState': 'lobby',
     });
@@ -87,6 +99,8 @@ class RoomService {
       'status': 'active',
     });
   }
+
+
 
   Future<void> updateScore(String roomId, int score) async {
     final user = _auth.currentUser;
