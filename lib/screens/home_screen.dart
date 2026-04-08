@@ -53,7 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
             _buildHomeButton(
               context,
               "Join een Room",
-              secondaryColor,
+              highlightColor,
               () {
                 Navigator.push(
                   context,
@@ -67,7 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
             _buildHomeButton(
               context,
               "Host een Room",
-              accentColor,
+              contrastColor,
               () async {
                 final roomId = await _roomService.createRoom();
 

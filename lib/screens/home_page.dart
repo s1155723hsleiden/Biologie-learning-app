@@ -173,7 +173,6 @@ class _HomePageState extends State<HomePage> {
           },
           child: Stack(
             children: [
-              // ✅ Sneller dan Container
               const ColoredBox(
                 color: primaryColor,
                 child: SizedBox.expand(),
