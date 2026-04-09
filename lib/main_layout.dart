@@ -96,11 +96,34 @@ class AppNavigationBar extends StatelessWidget {
     return NavigationBarTheme(
       data: NavigationBarThemeData(
         backgroundColor: secondaryColor,
-        indicatorColor: accentColor.withOpacity(0.8),
-        labelTextStyle: MaterialStateProperty.resolveWith((states) {
-          return const TextStyle(color: Colors.white, fontSize: 12);
+
+        indicatorColor: Colors.green,
+
+        overlayColor: MaterialStateProperty.resolveWith((states) {
+          if (states.contains(MaterialState.hovered)) {
+            return Colors.green.withOpacity(0.2);
+          }
+          return null;
         }),
+
+        labelTextStyle: MaterialStateProperty.resolveWith((states) {
+          if (states.contains(MaterialState.selected)) {
+            return const TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+            );
+          }
+          return const TextStyle(
+            color: Colors.white,
+            fontSize: 12,
+          );
+        }),
+
         iconTheme: MaterialStateProperty.resolveWith((states) {
+          if (states.contains(MaterialState.selected)) {
+            return const IconThemeData(color: Colors.black);
+          }
           return const IconThemeData(color: Colors.white);
         }),
       ),

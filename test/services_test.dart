@@ -13,33 +13,98 @@ void main() {
 
   setUp(() {
     fakeFirestore = FakeFirebaseFirestore();
-    fakeAuth = MockFirebaseAuth(signedIn: true);
-    
-    // We gebruiken Dependency Injection via de constructor (indien aangepast)
-    // Voor nu simuleren we de services door de firestore instance te mocken
-    roomService = RoomService(); // Stel voor dat we dit via een setter of constructor doen
+
+    fakeAuth = MockFirebaseAuth(
+      signedIn: true,
+      mockUser: MockUser(uid: 'test_user'),
+    );
+
+    roomService = RoomService(
+      firestore: fakeFirestore,
+      auth: fakeAuth,
+    );
+
+    leaderboardService = LeaderboardService(
+      firestore: fakeFirestore,
+      auth: fakeAuth,
+    );
   });
 
   group('RoomService Tests', () {
     test('Genereert een room code van 6 karakters', () async {
-      // Test logica voor _generateRoomCode (indien public of via createRoom)
       final roomId = await roomService.createRoom();
+
       expect(roomId.length, 6);
     });
 
     test('Room joinen faalt als de room niet bestaat', () async {
       expect(
-        () async => await roomService.joinRoom('NONEXIST', 'Tester'),
+            () => roomService.joinRoom('NONEXIST', 'Tester'),
         throwsException,
       );
+    });
+
+    test('Room joinen faalt als room verlopen is', () async {
+      final roomId = 'ABC123';
+
+      await fakeFirestore.collection('rooms').doc(roomId).set({
+        'expiresAt': Timestamp.fromDate(
+          DateTime.now().subtract(const Duration(hours: 3)),
+        ),
+        'status': 'active',
+      });
+
+      expect(
+            () => roomService.joinRoom(roomId, 'Tester'),
+        throwsException,
+      );
+    });
+
+    test('Room join werkt als room geldig is', () async {
+      final roomId = 'ABC123';
+
+      await fakeFirestore.collection('rooms').doc(roomId).set({
+        'expiresAt': Timestamp.fromDate(
+          DateTime.now().add(const Duration(hours: 2)),
+        ),
+        'status': 'active',
+      });
+
+      await roomService.joinRoom(roomId, 'Tester');
+
+      final players = await fakeFirestore
+          .collection('rooms')
+          .doc(roomId)
+          .collection('players')
+          .get();
+
+      expect(players.docs.length, 1);
     });
   });
 
   group('LeaderboardService Tests', () {
-    test('Highscore wordt niet overschreven door een lagere score', () async {
-      // 1. Sla een score van 100 op
-      // 2. Probeer een score van 50 op te slaan
-      // 3. Check of de score in de database nog steeds 100 is
+    test('Highscore wordt niet overschreven door lagere score', () async {
+      await leaderboardService.saveHighScore(100);
+      await leaderboardService.saveHighScore(50);
+
+      final doc = await fakeFirestore
+          .collection('leaderboard')
+          .doc('test_user')
+          .get();
+
+      expect(doc['score'], 100);
+    });
+
+    test('Highscore wordt geüpdatet bij hogere score', () async {
+      await leaderboardService.saveHighScore(100);
+      await leaderboardService.saveHighScore(150);
+
+      final doc = await fakeFirestore
+          .collection('leaderboard')
+          .doc('test_user')
+          .get();
+
+      expect(doc['score'], 150);
     });
   });
 }

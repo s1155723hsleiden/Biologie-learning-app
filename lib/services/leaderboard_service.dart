@@ -4,55 +4,58 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 class LeaderboardService {
-  final _db = FirebaseFirestore.instanceFor(
-      app: Firebase.app(),
-      databaseId: 'uxademed1'
-  );
+  final FirebaseFirestore _db;
+  final FirebaseAuth _auth;
 
-  final FirebaseAuth _auth = FirebaseAuth.instance;
+  // Constructor die optionele injectie toestaat voor tests
+  LeaderboardService({FirebaseFirestore? firestore, FirebaseAuth? auth})
+      : _db = firestore ?? _defaultFirestore(),
+        _auth = auth ?? FirebaseAuth.instance;
 
-  Future<void> saveHighScore(int score) async {
-  final user = _auth.currentUser;
-  if (user == null) return;
+  static FirebaseFirestore _defaultFirestore() {
+    try {
+      return FirebaseFirestore.instanceFor(app: Firebase.app(), databaseId: 'uxademed1');
+    } catch (e) {
+      return FirebaseFirestore.instance;
+    }
+  }
 
-  // Verwijzing naar het document van de gebruiker
-  final userDocRef = _db.collection('leaderboard').doc(user.uid);
+  Future<void> saveHighScore(int newScore) async {
+    final user = _auth.currentUser;
+    if (user == null) return;
 
-  try {
-    FirebaseCrashlytics.instance.log("User ${user.uid} probeert score op te slaan: $score");
+    final docRef = _db.collection('leaderboard').doc(user.uid);
 
-    // Gebruik een transactie voor maximale veiligheid
-    await _db.runTransaction((transaction) async {
-      final snapshot = await transaction.get(userDocRef);
+    try {
+      final doc = await docRef.get();
 
-      if (!snapshot.exists) {
-        // Gebruiker bestaat nog niet in de database, maak nieuw document aan
-        transaction.set(userDocRef, {
-          'username': user.displayName ?? "Anonieme Speler",
-          'score': score,
-          'uid': user.uid,
-          'timestamp': FieldValue.serverTimestamp(),
-          // photoId wordt hier weggelaten omdat LoginScreen deze al zet (of via merge)
-        });
-      } else {
-        // Gebruiker bestaat al, haal de oude score op
-        final oldScore = snapshot.data()?['score'] ?? 0;
-
-        // Alleen updaten als de nieuwe score echt hoger is (Highscore logica)
-        if (score > oldScore) {
-          FirebaseCrashlytics.instance.log("Nieuwe highscore! Van $oldScore naar $score");
-          transaction.update(userDocRef, {
-            'score': score,
+      if (doc.exists) {
+        final data = doc.data() as Map<String, dynamic>?;
+        final int currentScore = data?['score'] ?? 0;
+        // Alleen updaten als de nieuwe score HOGER is
+        if (newScore > currentScore) {
+          await docRef.update({
+            'score': newScore,
             'timestamp': FieldValue.serverTimestamp(),
           });
         }
+      } else {
+        // Gebruiker bestaat nog niet, maak nieuw record aan
+        await docRef.set({
+          'username': user.displayName ?? "Anoniem",
+          'score': newScore,
+          'uid': user.uid,
+          'timestamp': FieldValue.serverTimestamp(),
+        });
       }
-    });
-  } catch (e, stack) {
-    FirebaseCrashlytics.instance.recordError(e, stack, reason: 'Highscore opslaan via transactie mislukt');
-    rethrow;
+    } catch (e, stack) {
+      try {
+        FirebaseCrashlytics.instance.recordError(e, stack, reason: 'Highscore opslaan mislukt');
+      } catch (_) {}
+      rethrow;
+    }
   }
-}
+
   Future<void> saveScore(int score) async => saveHighScore(score);
 
   Stream<QuerySnapshot> getTopScores() {

@@ -27,9 +27,16 @@ dev_dependencies:
   fake_cloud_firestore: ^4.1.0+1
   firebase_auth_mocks: ^0.15.1
   shared_preferences_platform_interface: ^2.3.2
+  flutter_launcher_icons: ^0.13.1
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "lib/images/StudieSTAPLogoV2.png"
+  adaptive_icon_background: "#00FF00"
+  adaptive_icon_foreground: "lib/images/StudieSTAPLogoV2.png"
 
 flutter:
   uses-material-design: true
-
   assets:
     - lib/images/

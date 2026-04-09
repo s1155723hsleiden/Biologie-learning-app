@@ -48,7 +48,6 @@ class GameMenuScreen extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: Column(
           children: [
-            // Image Placeholder (The X box)
             Container(
               height: 150,
               width: double.infinity,
