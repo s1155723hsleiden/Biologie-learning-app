@@ -24,6 +24,7 @@ class DifficultyScreen extends StatelessWidget {
         backgroundColor: secondaryColor,
         elevation: 0,
         centerTitle: true,
+        iconTheme: const IconThemeData(color: Colors.white),
         title: const Text(
           "STUDIESTAP",
           style: TextStyle(
