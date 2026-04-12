@@ -102,14 +102,13 @@ class _HomePageState extends State<HomePage> {
 
     if (score > 0) {
       await _leaderboardService.saveHighScore(score);
-      // Update room-specific score if playing in a room
       if (widget.roomId != null) {
         await _roomService.updateScore(widget.roomId!, score);
       }
     }
   }
 
-  /// Collision detectie
+
   bool detectCollision() {
     return (bacteriaX + bacteriaWidth > barrierX &&
         bacteriaX < barrierX + barrierWidth &&

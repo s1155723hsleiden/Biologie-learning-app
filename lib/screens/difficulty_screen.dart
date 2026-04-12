@@ -17,7 +17,6 @@ class DifficultyScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // We use a Scaffold here because this screen is "pushed" on top of the main layout
     return Scaffold(
       backgroundColor: backgroundColor,
       appBar: AppBar(
@@ -62,9 +61,8 @@ class DifficultyScreen extends StatelessWidget {
         ),
       ),
       bottomNavigationBar: AppNavigationBar(
-        selectedIndex: 2, // Highlight the "Games" tab
+        selectedIndex: 2,
         onDestinationSelected: (index) {
-          // If the user clicks a tab, go back to the main layout and switch tab
           Navigator.pushAndRemoveUntil(
             context,
             MaterialPageRoute(builder: (_) => MainLayout(initialIndex: index)),
