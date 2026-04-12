@@ -72,11 +72,14 @@ class GameMenuScreen extends StatelessWidget {
         child: Column(
           children: [
             SizedBox(
-              height: 150,
+              height: 180, // Iets hoger gemaakt voor meer ruimte
               width: double.infinity,
-              child: Image.asset(
-                imagePath,
-                fit: BoxFit.cover,
+              child: Padding(
+                padding: const EdgeInsets.all(15.0), // Ruimte rondom de illustratie
+                child: Image.asset(
+                  imagePath,
+                  fit: BoxFit.contain, // Zorgt dat de HELE foto zichtbaar is
+                ),
               ),
             ),
             Container(

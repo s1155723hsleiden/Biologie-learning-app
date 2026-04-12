@@ -60,6 +60,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   MaterialPageRoute(builder: (_) => const JoinRoomScreen()),
                 );
               },
+              textColor: Colors.black,
             ),
             
             const SizedBox(height: 15),
@@ -87,7 +88,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildHomeButton(BuildContext context, String text, Color color, VoidCallback? onPressed) {
+  Widget _buildHomeButton(BuildContext context, String text, Color color, VoidCallback? onPressed, {Color textColor = Colors.white}) {
     return SizedBox(
       width: 250,
       child: ElevatedButton(
@@ -101,9 +102,9 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         child: Text(
           text,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 18,
-            color: Colors.white,
+            color: textColor,
             fontWeight: FontWeight.bold,
           ),
         ),
