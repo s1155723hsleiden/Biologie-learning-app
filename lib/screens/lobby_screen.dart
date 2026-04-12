@@ -153,17 +153,18 @@ class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
 
                   if (isHost) {
                     return Padding(
-                      padding: const EdgeInsets.all(20.0),
+                      padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 70.0),
                       child: Column(
                         children: [
                           if (roomData['gameState'] == 'playing')
                             const Padding(
-                              padding: EdgeInsets.only(bottom: 10),
+                              padding: EdgeInsets.only(bottom: 20),
                               child: Text(
                                 "Game is momenteel bezig...",
                                 style: TextStyle(color: Colors.orange, fontWeight: FontWeight.bold),
                               ),
                             ),
+                          
                           ElevatedButton(
                             style: ElevatedButton.styleFrom(
                               backgroundColor: primaryColor,
@@ -189,7 +190,7 @@ class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
                     );
                   }
                   return const Padding(
-                    padding: EdgeInsets.all(20.0),
+                    padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 200.0),
                     child: Text(
                       "Wacht tot de host de game start...",
                       style: TextStyle(color: Colors.grey, fontStyle: FontStyle.italic),

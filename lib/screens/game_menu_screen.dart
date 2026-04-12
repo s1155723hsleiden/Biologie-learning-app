@@ -20,16 +20,32 @@ class GameMenuScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          _gameCard(context, "Minigame 1"),
-          _gameCard(context, "Minigame 2"),
-          _gameCard(context, "Minigame 3"),
+
+          _gameCard(
+            context,
+            "Verschil tussen chemische, biologische en alternatieve geneesmiddelen",
+            "lib/images/Adobe Express - file.png",
+          ),
+
+          _gameCard(
+            context,
+            "Ontwikkelingsproces in het lichaam",
+            "lib/images/ld_2.png",
+          ),
+
+          _gameCard(
+            context,
+            "Route door het lichaam",
+            "lib/images/ld_3.png",
+          ),
+
           const SizedBox(height: 20),
         ],
       ),
     );
   }
 
-  Widget _gameCard(BuildContext context, String title) {
+  Widget _gameCard(BuildContext context, String title, String imagePath) {
     return GestureDetector(
       onTap: () {
         Navigator.push(
@@ -40,23 +56,29 @@ class GameMenuScreen extends StatelessWidget {
         );
       },
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
+        margin: const EdgeInsets.symmetric(horizontal: 40, vertical: 25),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.black, width: 1),
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.1),
+              blurRadius: 10,
+              offset: const Offset(0, 5),
+            ),
+          ],
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
           children: [
-            Container(
+            SizedBox(
               height: 150,
               width: double.infinity,
-              color: Colors.white,
-              child: CustomPaint(
-                painter: PlaceholderPainter(),
+              child: Image.asset(
+                imagePath,
+                fit: BoxFit.cover,
               ),
             ),
-            // Title Bar
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 25),
               width: double.infinity,
@@ -75,20 +97,4 @@ class GameMenuScreen extends StatelessWidget {
       ),
     );
   }
-}
-
-class PlaceholderPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = Colors.black
-      ..strokeWidth = 1
-      ..style = PaintingStyle.stroke;
-
-    canvas.drawLine(Offset.zero, Offset(size.width, size.height), paint);
-    canvas.drawLine(Offset(size.width, 0), Offset(0, size.height), paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
