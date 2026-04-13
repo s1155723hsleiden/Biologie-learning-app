@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../const.dart';
-import 'game_screen.dart';
+import 'game_instructions_screen.dart';
 
 class DifficultyScreen extends StatefulWidget {
   const DifficultyScreen({super.key});
@@ -16,7 +16,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => GameScreen(difficulty: selectedLevel == 1 ? "Makkelijk" : "Gemiddeld"),
+        builder: (_) => GameInstructionsScreen(difficulty: selectedLevel == 1 ? "Makkelijk" : "Gemiddeld"),
       ),
     );
   }
@@ -32,13 +32,10 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          "STUDIESTAP",
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-            fontSize: 22,
-          ),
+        title: Image.asset(
+          'lib/images/img_1.png',
+          height: 40,
+          fit: BoxFit.contain,
         ),
         centerTitle: true,
       ),
@@ -67,7 +64,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
                 children: [
                   const SizedBox(height: 20),
                   Image.asset(
-                    'lib/images/img.png',
+                    'lib/images/pill.png',
                     height: 80,
                   ),
                   const SizedBox(height: 10),
@@ -123,9 +120,9 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _levelButton(1, Icons.pets), // Using pets as a proxy for foot/step icon
+                _levelButton(1, 'lib/images/img_2.png'),
                 const SizedBox(width: 20),
-                _levelButton(2, Icons.pets),
+                _levelButton(2, 'lib/images/img_3.png'),
               ],
             ),
             const SizedBox(height: 20),
@@ -181,7 +178,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
     );
   }
 
-  Widget _levelButton(int level, IconData icon) {
+  Widget _levelButton(int level, String imagePath) {
     bool isSelected = selectedLevel == level;
     return GestureDetector(
       onTap: () {
@@ -214,11 +211,10 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
               ),
             ),
             const SizedBox(width: 8),
-            Row(
-              children: List.generate(
-                level,
-                (index) => Icon(icon, color: Colors.white, size: 16),
-              ),
+            Image.asset(
+              imagePath,
+              height: 25,
+              fit: BoxFit.contain,
             ),
           ],
         ),
