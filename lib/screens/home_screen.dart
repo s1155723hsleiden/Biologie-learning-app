@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../const.dart';
 import 'join_room_screen.dart';
 import 'lobby_screen.dart';
@@ -71,6 +72,9 @@ class _HomeScreenState extends State<HomeScreen> {
               contrastColor,
                   () async {
                 final roomId = await _roomService.createRoom();
+
+                final prefs = await SharedPreferences.getInstance();
+                await prefs.setString('current_room_id', roomId.toUpperCase());
 
                 if (!mounted) return;
 

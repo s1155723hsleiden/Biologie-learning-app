@@ -15,89 +15,82 @@ class LeaderboardScreen extends StatefulWidget {
 
 class _LeaderboardScreenState extends State<LeaderboardScreen> {
   bool _isGlobal = true;
-  String? _currentRoomId;
-  bool _isLoadingRoom = true;
 
-  @override
-  void initState() {
-    super.initState();
-    _loadCurrentRoom();
-  }
-
-  Future<void> _loadCurrentRoom() async {
+  // Haal de Room ID op via een Future, zodat we altijd de actuele data hebben
+  Future<String?> _getRoomId() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _currentRoomId = prefs.getString('current_room_id');
-      _isLoadingRoom = false;
-    });
+    return prefs.getString('current_room_id');
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoadingRoom) {
-      return const Center(child: CircularProgressIndicator());
-    }
+    return FutureBuilder<String?>(
+      future: _getRoomId(),
+      builder: (context, snapshot) {
+        final currentRoomId = snapshot.data;
 
-    return Column(
-      children: [
-        // Toggle tussen Globaal en Kamer
-        Container(
-          color: secondaryColor,
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
-          child: Row(
-            children: [
-              Expanded(
-                child: ChoiceChip(
-                  label: const Center(child: Text("Globaal")),
-                  selected: _isGlobal,
-                  onSelected: (selected) {
-                    setState(() => _isGlobal = true);
-                  },
-                  selectedColor: primaryColor,
-                  labelStyle: TextStyle(color: _isGlobal ? Colors.white : Colors.black),
-                ),
+        return Column(
+          children: [
+            // Toggle tussen Globaal en Kamer
+            Container(
+              color: secondaryColor,
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: ChoiceChip(
+                      label: const Center(child: Text("Globaal")),
+                      selected: _isGlobal,
+                      onSelected: (selected) {
+                        setState(() => _isGlobal = true);
+                      },
+                      selectedColor: primaryColor,
+                      labelStyle: TextStyle(color: _isGlobal ? Colors.white : Colors.black),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ChoiceChip(
+                      label: const Center(child: Text("My Room")),
+                      selected: !_isGlobal,
+                      onSelected: (selected) {
+                        setState(() => _isGlobal = false);
+                      },
+                      selectedColor: primaryColor,
+                      labelStyle: TextStyle(color: !_isGlobal ? Colors.white : Colors.black),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: ChoiceChip(
-                  label: const Center(child: Text("Mijn room")),
-                  selected: !_isGlobal,
-                  onSelected: (selected) {
-                    setState(() => _isGlobal = false);
-                  },
-                  selectedColor: primaryColor,
-                  labelStyle: TextStyle(color: !_isGlobal ? Colors.white : Colors.black),
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        if (!_isGlobal && _currentRoomId != null)
-          Container(
-            padding: const EdgeInsets.all(8),
-            color: Colors.black12,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.meeting_room, size: 16, color: headingColor),
-                const SizedBox(width: 8),
-                Text(
-                  "Room Code: $_currentRoomId",
-                  style: const TextStyle(fontWeight: FontWeight.bold, color: headingColor),
-                ),
-              ],
             ),
-          ),
 
-        Expanded(
-          child: _isGlobal
-              ? _buildLeaderboardStream(LeaderboardService().getTopScores())
-              : (_currentRoomId != null
-                  ? _buildLeaderboardStream(RoomService().playersStream(_currentRoomId!))
-                  : _buildJoinRoomState()),
-        ),
-      ],
+            if (!_isGlobal && currentRoomId != null)
+              Container(
+                padding: const EdgeInsets.all(8),
+                color: Colors.black12,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.meeting_room, size: 16, color: headingColor),
+                    const SizedBox(width: 8),
+                    Text(
+                      "Room Code: $currentRoomId",
+                      style: const TextStyle(fontWeight: FontWeight.bold, color: headingColor),
+                    ),
+                  ],
+                ),
+              ),
+
+            Expanded(
+              child: _isGlobal
+                  ? _buildLeaderboardStream(LeaderboardService().getTopScores())
+                  : (currentRoomId != null
+                      ? _buildLeaderboardStream(RoomService().playersStream(currentRoomId))
+                      : _buildJoinRoomState()),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -178,7 +171,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 context,
                 MaterialPageRoute(builder: (_) => const JoinRoomScreen()),
               );
-              _loadCurrentRoom(); 
+              // Forceer een rebuild na terugkomst zodat de nieuwe kamer-ID wordt opgehaald
+              setState(() {});
             },
             icon: const Icon(Icons.add),
             label: const Text("Join een Room"),

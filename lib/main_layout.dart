@@ -16,6 +16,8 @@ class MainLayout extends StatefulWidget {
 class MainLayoutState extends State<MainLayout> {
   late int _selectedIndex;
   late PageController _pageController;
+  
+  Key _leaderboardKey = UniqueKey();
 
   @override
   void initState() {
@@ -32,6 +34,13 @@ class MainLayoutState extends State<MainLayout> {
 
   void navigateToTab(int index) {
     if (index == _selectedIndex) return;
+    
+    // Als we naar het scorebord gaan (index 0), verversen we de Key zodat hij opnieuw laadt
+    if (index == 0) {
+      setState(() {
+        _leaderboardKey = UniqueKey();
+      });
+    }
 
     _pageController.animateToPage(
       index,
@@ -59,12 +68,17 @@ class MainLayoutState extends State<MainLayout> {
         controller: _pageController,
         physics: const AlwaysScrollableScrollPhysics(),
         onPageChanged: (index) {
+          if (index == 0) {
+            setState(() {
+              _leaderboardKey = UniqueKey();
+            });
+          }
           setState(() {
             _selectedIndex = index;
           });
         },
         children: [
-          const LeaderboardScreen(),
+          LeaderboardScreen(key: _leaderboardKey),
           HomeScreen(onGoToGames: () => navigateToTab(2)),
           const GameMenuScreen(),
           const ProfileScreen(),
@@ -93,16 +107,13 @@ class AppNavigationBar extends StatelessWidget {
     return NavigationBarTheme(
       data: NavigationBarThemeData(
         backgroundColor: secondaryColor,
-
         indicatorColor: Colors.green,
-
         overlayColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.hovered)) {
             return Colors.green.withOpacity(0.2);
           }
           return null;
         }),
-
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return const TextStyle(
@@ -116,7 +127,6 @@ class AppNavigationBar extends StatelessWidget {
             fontSize: 12,
           );
         }),
-
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return const IconThemeData(color: Colors.black);
