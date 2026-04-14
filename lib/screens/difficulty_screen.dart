@@ -24,7 +24,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor:backgroundColor,
       appBar: AppBar(
         backgroundColor: secondaryColor,
         elevation: 0,

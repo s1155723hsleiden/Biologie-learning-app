@@ -44,6 +44,7 @@ class _HomePageState extends State<HomePage> {
   bool showResult = false;
   bool isCorrect = false;
   bool isFinished = false;
+  bool isPaused = false;
   String currentExplanation = "";
 
   late Medicine currentMedicine;
@@ -88,7 +89,7 @@ class _HomePageState extends State<HomePage> {
       explanationCorrect: "Diclofenac wordt beschouwd als een chemisch geneesmiddel (synthetisch) omdat het een stof is die volledig in een laboratorium is ontwikkeld en geproduceerd via chemische synthese.",
       explanationWrongBio: "Dit middel wordt chemisch geproduceerd, er komen geen levende cellen aan te pas bij de productie.",
       explanationWrongChem: "Helemaal goed! Diclofenac is inderdaad een chemisch middel.",
-      explanationWrongAlt: "Hoewel het breed verkrijgbaar is, is het een geregistreerd geneesmiddel met een chemische basis.",
+      explanationWrongAlt: "Hoewel het breed verkrijgbaar is, is het een geregistreerd geneesmiddel with a chemische basis.",
     ),
     Medicine(
       name: "Kurkuma pillen",
@@ -154,69 +155,82 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
+  void _togglePause() {
+    setState(() {
+      isPaused = !isPaused;
+      if (isPaused) {
+        stopwatch.stop();
+      } else {
+        stopwatch.start();
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     if (isFinished) return _buildFinishScreen();
 
     return Scaffold(
       backgroundColor: backgroundColor,
-      body: SafeArea(
-        child: Stack(
-          children: [
-            Positioned(
-              top: 10,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: Image.asset(
-                  'lib/images/img_1.png',
-                  height: 40,
-                  fit: BoxFit.contain,
-                ),
-              ),
-            ),
-
-            Positioned(
-              top: 10,
-              right: 20,
-              child: IconButton(
-                icon: const Icon(Icons.pause, size: 35, color: Colors.black),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ),
-
-            Column(
-              children: [
-                const SizedBox(height: 80),
-                
-                DragTarget<String>(
-                  builder: (context, candidateData, rejectedData) => _buildBioHeader(isHighlighted: candidateData.isNotEmpty),
+      appBar: AppBar(
+        backgroundColor: secondaryColor,
+        elevation: 0,
+        centerTitle: true,
+        automaticallyImplyLeading: false,
+        title: Image.asset(
+          'lib/images/img_1.png',
+          height: 40,
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.pause, size: 35, color: Colors.white),
+            onPressed: _togglePause,
+          ),
+          const SizedBox(width: 10),
+        ],
+      ),
+      body: Stack(
+        children: [
+          Column(
+            children: [
+              // Drop Target: Biologisch
+              Center(
+                child: DragTarget<String>(
+                  builder: (context, candidateData, rejectedData) =>
+                      _buildBioHeader(isHighlighted: candidateData.isNotEmpty),
                   onAcceptWithDetails: (data) => _handleChoice('Bio'),
                 ),
+              ),
 
-                Expanded(
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
+              Expanded(
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    // Drop Target: Chemisch (Left)
+                    Positioned(
+                      left: 0,
+                      child: DragTarget<String>(
+                        builder: (context, candidateData, rejectedData) => _buildChemSide(isHighlighted: candidateData.isNotEmpty),
+                        onAcceptWithDetails: (data) => _handleChoice('Chem'),
+                      ),
+                    ),
+
+                    // Drop Target: Alternatief (Right)
+                    Positioned(
+                      right: 0,
+                      child: DragTarget<String>(
+                        builder: (context, candidateData, rejectedData) => _buildAltSide(isHighlighted: candidateData.isNotEmpty),
+                        onAcceptWithDetails: (data) => _handleChoice('Alt'),
+                      ),
+                    ),
+
+                    if (!showResult && !isPaused)
                       Positioned(
+                        bottom: 0,
                         left: 0,
-                        child: DragTarget<String>(
-                          builder: (context, candidateData, rejectedData) => _buildChemSide(isHighlighted: candidateData.isNotEmpty),
-                          onAcceptWithDetails: (data) => _handleChoice('Chem'),
-                        ),
-                      ),
-
-                      Positioned(
                         right: 0,
-                        child: DragTarget<String>(
-                          builder: (context, candidateData, rejectedData) => _buildAltSide(isHighlighted: candidateData.isNotEmpty),
-                          onAcceptWithDetails: (data) => _handleChoice('Alt'),
-                        ),
-                      ),
-
-                      if (!showResult)
-                        Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             Draggable<String>(
                               data: currentMedicine.name,
@@ -230,27 +244,90 @@ class _HomePageState extends State<HomePage> {
                               ),
                               child: Image.asset(currentMedicine.imagePath, height: 120),
                             ),
-                            const SizedBox(height: 30),
+                            const SizedBox(height: 20),
                             _buildInfoCard(),
-                            const SizedBox(height: 10), // Zeer weinig ruimte onder de kaart binnen de stack
+                            const SizedBox(height: 10), 
                           ],
                         ),
-                    ],
+                      ),
+                  ],
+                ),
+              ),
+
+              if (showResult)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: _buildResultBox(),
+                )
+              else
+                const SizedBox(height: 20),
+
+              const SizedBox(height: 10),
+            ],
+          ),
+
+          // Pause Menu Overlay
+          if (isPaused) _buildPauseMenu(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPauseMenu() {
+    return Container(
+      color: Colors.black.withOpacity(0.5),
+      child: Center(
+        child: Container(
+          width: 300,
+          padding: const EdgeInsets.all(30),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xFF1D49A6), width: 5), // Blue border
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                "Pauzemenu",
+                style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black,
+                ),
+              ),
+              const SizedBox(height: 30),
+              ElevatedButton(
+                onPressed: _togglePause,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF56BC48), // Green button
+                  minimumSize: const Size(double.infinity, 50),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
                   ),
                 ),
-
-                if (showResult)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: _buildResultBox(),
-                  )
-                else
-                  const SizedBox(height: 20), // Sterk verminderde witruimte onderaan
-
-                const SizedBox(height: 10),
-              ],
-            ),
-          ],
+                child: const Text(
+                  "Ga verder",
+                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+              ),
+              const SizedBox(height: 15),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(context),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF1D49A6), // Blue button
+                  minimumSize: const Size(double.infinity, 50),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                ),
+                child: const Text(
+                  "Terug naar minigames",
+                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -372,8 +449,8 @@ class _HomePageState extends State<HomePage> {
 
   Widget _buildBioHeader({bool isHighlighted = false}) {
     return Container(
-      width: 220,
-      height: 55,
+      width: 280,
+      height: 65,
       decoration: BoxDecoration(
         color: isHighlighted ? const Color(0xFFA1E495) : const Color(0xFF81D475),
         borderRadius: const BorderRadius.only(
