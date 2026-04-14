@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../const.dart';
 import 'join_room_screen.dart';
 import 'lobby_screen.dart';
@@ -40,21 +41,21 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SizedBox(height: 30),
-            
+
             _buildHomeButton(
               context,
               "Speel Alleen",
               primaryColor,
               widget.onGoToGames,
             ),
-            
+
             const SizedBox(height: 15),
-            
+
             _buildHomeButton(
               context,
               "Join een Room",
               highlightColor,
-              () {
+                  () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const JoinRoomScreen()),
@@ -62,15 +63,18 @@ class _HomeScreenState extends State<HomeScreen> {
               },
               textColor: Colors.black,
             ),
-            
+
             const SizedBox(height: 15),
-            
+
             _buildHomeButton(
               context,
               "Host een Room",
               contrastColor,
-              () async {
+                  () async {
                 final roomId = await _roomService.createRoom();
+
+                final prefs = await SharedPreferences.getInstance();
+                await prefs.setString('current_room_id', roomId.toUpperCase());
 
                 if (!mounted) return;
 

@@ -1,14 +1,102 @@
 import 'package:cloud_firestore/cloud_firestore.dart' show QueryDocumentSnapshot, QuerySnapshot;
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../services/leaderboard_service.dart';
+import '../services/room_service.dart';
+import '../const.dart';
+import 'join_room_screen.dart';
 
-class LeaderboardScreen extends StatelessWidget {
+class LeaderboardScreen extends StatefulWidget {
   const LeaderboardScreen({super.key});
 
   @override
+  State<LeaderboardScreen> createState() => _LeaderboardScreenState();
+}
+
+class _LeaderboardScreenState extends State<LeaderboardScreen> {
+  bool _isGlobal = true;
+
+  // Haal de Room ID op via een Future, zodat we altijd de actuele data hebben
+  Future<String?> _getRoomId() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString('current_room_id');
+  }
+
+  @override
   Widget build(BuildContext context) {
+    return FutureBuilder<String?>(
+      future: _getRoomId(),
+      builder: (context, snapshot) {
+        final currentRoomId = snapshot.data;
+
+        return Column(
+          children: [
+            // Toggle tussen Globaal en Kamer
+            Container(
+              color: secondaryColor,
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: ChoiceChip(
+                      label: const Center(child: Text("Globaal")),
+                      selected: _isGlobal,
+                      onSelected: (selected) {
+                        setState(() => _isGlobal = true);
+                      },
+                      selectedColor: primaryColor,
+                      labelStyle: TextStyle(color: _isGlobal ? Colors.white : Colors.black),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ChoiceChip(
+                      label: const Center(child: Text("My Room")),
+                      selected: !_isGlobal,
+                      onSelected: (selected) {
+                        setState(() => _isGlobal = false);
+                      },
+                      selectedColor: primaryColor,
+                      labelStyle: TextStyle(color: !_isGlobal ? Colors.white : Colors.black),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            if (!_isGlobal && currentRoomId != null)
+              Container(
+                padding: const EdgeInsets.all(8),
+                color: Colors.black12,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.meeting_room, size: 16, color: headingColor),
+                    const SizedBox(width: 8),
+                    Text(
+                      "Room Code: $currentRoomId",
+                      style: const TextStyle(fontWeight: FontWeight.bold, color: headingColor),
+                    ),
+                  ],
+                ),
+              ),
+
+            Expanded(
+              child: _isGlobal
+                  ? _buildLeaderboardStream(LeaderboardService().getTopScores())
+                  : (currentRoomId != null
+                      ? _buildLeaderboardStream(RoomService().playersStream(currentRoomId))
+                      : _buildJoinRoomState()),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildLeaderboardStream(Stream<QuerySnapshot> stream) {
     return StreamBuilder<QuerySnapshot>(
-      stream: LeaderboardService().getTopScores(),
+      stream: stream,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
@@ -19,14 +107,21 @@ class LeaderboardScreen extends StatelessWidget {
         }
 
         final docs = snapshot.data?.docs ?? [];
-        final top3 = docs.take(32).toList();
+        
+        if (docs.isEmpty && !_isGlobal) {
+          return const Center(
+            child: Text(
+              "Nog geen scores in deze kamer.",
+              style: TextStyle(color: headingColor),
+            ),
+          );
+        }
+
+        final top3 = docs.take(3).toList();
 
         return Column(
           children: [
-            // Het podium (Top 3)
             _buildPodium(top3),
-
-            // De rest van de lijst
             Expanded(
               child: ListView.builder(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
@@ -34,11 +129,8 @@ class LeaderboardScreen extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final data = docs[index].data() as Map<String, dynamic>;
                   final rank = index + 1;
-
-                  // Haal de opgeslagen photoId op (uit LoginScreen), fallback naar 1
                   final int photoId = data['photoId'] ?? (rank % 32) + 1;
 
-                  // Kleurverloop voor de top 3
                   List<Color>? gradient;
                   if (rank == 1) gradient = const [Color(0xFFFDBB2D), Color(0xFFB21F1F)];
                   if (rank == 2) gradient = const [Color(0xFFBDC3C7), Color(0xFF2C3E50)];
@@ -46,10 +138,10 @@ class LeaderboardScreen extends StatelessWidget {
 
                   return _buildLeaderboardItem(
                     rank,
-                    data['username'] ?? "Onbekend",
+                    data['username'] ?? data['nickname'] ?? "Onbekend",
                     data['score'] ?? 0,
                     gradient,
-                    photoId, // Geef de photoId mee
+                    photoId,
                   );
                 },
               ),
@@ -57,6 +149,42 @@ class LeaderboardScreen extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+
+  Widget _buildJoinRoomState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.group_off, size: 64, color: Colors.grey),
+          const SizedBox(height: 16),
+          const Text(
+            "Je zit momenteel niet in een kamer.",
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 16, color: headingColor),
+          ),
+          const SizedBox(height: 24),
+          ElevatedButton.icon(
+            onPressed: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const JoinRoomScreen()),
+              );
+              // Forceer een rebuild na terugkomst zodat de nieuwe kamer-ID wordt opgehaald
+              setState(() {});
+            },
+            icon: const Icon(Icons.add),
+            label: const Text("Join een Room"),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: primaryColor,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -85,34 +213,28 @@ class LeaderboardScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              // Nummer 2
               _podiumPillar(
                 height: 100,
                 rank: "2",
                 label: second?['score']?.toString() ?? "-",
-                name: second?['username'] ?? "",
-                // DEZELFDE SOM: (2 % 4) + 1
+                name: second?['username'] ?? second?['nickname'] ?? "",
                 photoId: second?['photoId'] ?? (2 % 32) + 1,
               ),
               const SizedBox(width: 10),
-              // Nummer 1
               _podiumPillar(
                 height: 140,
                 rank: "1",
                 label: first?['score']?.toString() ?? "-",
-                name: first?['username'] ?? "",
+                name: first?['username'] ?? first?['nickname'] ?? "",
                 hasCrown: true,
-                // DEZELFDE SOM: (1 % 4) + 1
                 photoId: first?['photoId'] ?? (1 % 32) + 1,
               ),
               const SizedBox(width: 10),
-              // Nummer 3
               _podiumPillar(
                 height: 80,
                 rank: "3",
                 label: third?['score']?.toString() ?? "-",
-                name: third?['username'] ?? "",
-                // DEZELFDE SOM: (3 % 4) + 1
+                name: third?['username'] ?? third?['nickname'] ?? "",
                 photoId: third?['photoId'] ?? (3 % 32) + 1,
               ),
             ],
@@ -127,7 +249,7 @@ class LeaderboardScreen extends StatelessWidget {
     required String rank,
     required String label,
     required String name,
-    required int photoId, // photoId is nu verplicht
+    required int photoId,
     bool hasCrown = false,
   }) {
     return Column(
@@ -140,10 +262,14 @@ class LeaderboardScreen extends StatelessWidget {
           backgroundColor: Colors.transparent,
           backgroundImage: AssetImage('lib/images/profile$photoId.png'),
         ),
-        Text(
-          name,
-          style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
-          overflow: TextOverflow.ellipsis,
+        SizedBox(
+          width: 70,
+          child: Text(
+            name,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
         const SizedBox(height: 5),
         Container(
@@ -200,7 +326,7 @@ class LeaderboardScreen extends StatelessWidget {
               backgroundImage: AssetImage('lib/images/profile$photoId.png'),
             ),
           ),
-          const SizedBox(width: 15), // Afstand tussen foto en naam
+          const SizedBox(width: 15),
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,

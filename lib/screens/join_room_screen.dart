@@ -25,19 +25,23 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
 
   Future<void> _join(String roomId) async {
     if (_isJoining) return;
+    final cleanId = roomId.trim().toUpperCase();
     setState(() => _isJoining = true);
 
     try {
       final prefs = await SharedPreferences.getInstance();
       final nickname = prefs.getString('username') ?? "Anoniem";
       
-      await _roomService.joinRoom(roomId, nickname);
+      await _roomService.joinRoom(cleanId, nickname);
+      
+      // ✅ Sla de Room ID op voor het scorebord
+      await prefs.setString('current_room_id', cleanId);
 
       if (!mounted) return;
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (_) => RoomLobbyScreen(roomId: roomId),
+          builder: (_) => RoomLobbyScreen(roomId: cleanId),
         ),
       );
     } catch (e) {
@@ -69,7 +73,6 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
             ),
             const SizedBox(height: 10),
             
-            // Mobile Scanner for QR Codes
             SizedBox(
               height: 300,
               child: MobileScanner(
@@ -108,7 +111,7 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
                     width: double.infinity,
                     height: 50,
                     child: ElevatedButton(
-                      onPressed: _isJoining ? null : () => _join(_codeController.text.trim()),
+                      onPressed: _isJoining ? null : () => _join(_codeController.text),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: primaryColor,
                         shape: RoundedRectangleBorder(
