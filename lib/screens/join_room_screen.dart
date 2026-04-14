@@ -32,6 +32,9 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
       final nickname = prefs.getString('username') ?? "Anoniem";
       
       await _roomService.joinRoom(roomId, nickname);
+      
+      // Sla de roomId op zodat het scorebord dit weet
+      await prefs.setString('current_room_id', roomId.toUpperCase());
 
       if (!mounted) return;
       Navigator.pushReplacement(
