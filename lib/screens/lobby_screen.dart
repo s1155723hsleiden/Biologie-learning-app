@@ -27,12 +27,17 @@ class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
     return Scaffold(
       backgroundColor: backgroundColor,
       appBar: AppBar(
-        title: const Text("Lobby", style: TextStyle(color: textColor)),
+        title: Image.asset(
+          'lib/images/header.png',
+          height: 40,
+          fit: BoxFit.contain,
+        ),
         backgroundColor: secondaryColor,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: textColor),
           onPressed: () => Navigator.of(context).pop(),
         ),
+        centerTitle: true,
       ),
       body: Stack(
         children: [

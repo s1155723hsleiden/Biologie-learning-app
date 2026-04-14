@@ -49,13 +49,10 @@ class MainLayoutState extends State<MainLayout> {
         elevation: 0,
         centerTitle: true,
         automaticallyImplyLeading: false,
-        title: const Text(
-          "STUDIESTAP",
-          style: TextStyle(
-            color: textColor,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1.2,
-          ),
+        title: Image.asset(
+          'lib/images/img_1.png',
+          height: 40,
+          fit: BoxFit.contain,
         ),
       ),
       body: PageView(
@@ -99,15 +96,15 @@ class AppNavigationBar extends StatelessWidget {
 
         indicatorColor: Colors.green,
 
-        overlayColor: MaterialStateProperty.resolveWith((states) {
-          if (states.contains(MaterialState.hovered)) {
+        overlayColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.hovered)) {
             return Colors.green.withOpacity(0.2);
           }
           return null;
         }),
 
-        labelTextStyle: MaterialStateProperty.resolveWith((states) {
-          if (states.contains(MaterialState.selected)) {
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
             return const TextStyle(
               color: Colors.white,
               fontSize: 12,
@@ -120,8 +117,8 @@ class AppNavigationBar extends StatelessWidget {
           );
         }),
 
-        iconTheme: MaterialStateProperty.resolveWith((states) {
-          if (states.contains(MaterialState.selected)) {
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
             return const IconThemeData(color: Colors.black);
           }
           return const IconThemeData(color: Colors.white);

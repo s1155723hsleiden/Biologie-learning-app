@@ -34,7 +34,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const Padding(
               padding: EdgeInsets.all(16),
               child: Text(
-                "Welkom bij de workshop van ziekte tot zalf.",
+                "Welkom bij de workshop van ziekte tot zalf. Hieronder kan je kiezen om samen tegen elkaar te spelen voor de beste highscore of alleen!",
                 textAlign: TextAlign.center,
                 style: TextStyle(color: headingColor),
               ),
