@@ -40,21 +40,21 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SizedBox(height: 30),
-            
+
             _buildHomeButton(
               context,
               "Speel Alleen",
               primaryColor,
               widget.onGoToGames,
             ),
-            
+
             const SizedBox(height: 15),
-            
+
             _buildHomeButton(
               context,
               "Join een Room",
               highlightColor,
-              () {
+                  () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const JoinRoomScreen()),
@@ -62,14 +62,14 @@ class _HomeScreenState extends State<HomeScreen> {
               },
               textColor: Colors.black,
             ),
-            
+
             const SizedBox(height: 15),
-            
+
             _buildHomeButton(
               context,
               "Host een Room",
               contrastColor,
-              () async {
+                  () async {
                 final roomId = await _roomService.createRoom();
 
                 if (!mounted) return;
