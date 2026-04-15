@@ -25,18 +25,21 @@ class GameMenuScreen extends StatelessWidget {
             context,
             "Verschil tussen chemische, biologische en alternatieve geneesmiddelen",
             "lib/images/Adobe Express - file.png",
+            1,
           ),
 
           _gameCard(
             context,
             "Ontwikkelingsproces in het lichaam",
             "lib/images/ld_2.png",
+            2,
           ),
 
           _gameCard(
             context,
             "Route door het lichaam",
             "lib/images/ld_3.png",
+            3,
           ),
 
           const SizedBox(height: 20),
@@ -45,13 +48,13 @@ class GameMenuScreen extends StatelessWidget {
     );
   }
 
-  Widget _gameCard(BuildContext context, String title, String imagePath) {
+  Widget _gameCard(BuildContext context, String title, String imagePath, int gameId) {
     return GestureDetector(
       onTap: () {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => const DifficultyScreen(),
+            builder: (_) => DifficultyScreen(gameId: gameId),
           ),
         );
       },
@@ -72,13 +75,13 @@ class GameMenuScreen extends StatelessWidget {
         child: Column(
           children: [
             SizedBox(
-              height: 180, // Iets hoger gemaakt voor meer ruimte
+              height: 180,
               width: double.infinity,
               child: Padding(
-                padding: const EdgeInsets.all(15.0), // Ruimte rondom de illustratie
+                padding: const EdgeInsets.all(15.0),
                 child: Image.asset(
                   imagePath,
-                  fit: BoxFit.contain, // Zorgt dat de HELE foto zichtbaar is
+                  fit: BoxFit.contain,
                 ),
               ),
             ),
