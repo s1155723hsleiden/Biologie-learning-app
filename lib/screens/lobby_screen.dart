@@ -36,8 +36,8 @@ class LobbyContent extends StatefulWidget {
   final RoomService? roomService;
 
   const LobbyContent({
-    super.key, 
-    required this.roomId, 
+    super.key,
+    required this.roomId,
     this.isEmbedded = false,
     this.onLeave,
     this.roomService,
@@ -50,7 +50,7 @@ class LobbyContent extends StatefulWidget {
 class _LobbyContentState extends State<LobbyContent> {
   late final RoomService _service;
   bool _isNavigating = false;
-  
+
   // Maak dit non-static om vervuiling tussen tests te voorkomen
   final Map<String, Timestamp> _playedGames = {};
 
@@ -93,7 +93,6 @@ class _LobbyContentState extends State<LobbyContent> {
 
   @override
   Widget build(BuildContext context) {
-    // Gebruik de geinjecteerde auth (belangrijk voor tests)
     final currentUser = _service.auth.currentUser;
 
     return Stack(
@@ -106,15 +105,15 @@ class _LobbyContentState extends State<LobbyContent> {
               final gameState = data['gameState'];
               final startedAt = data['startedAt'] as Timestamp?;
               final hostId = data['hostId'];
-              
+
               final lastPlayedAt = _playedGames[widget.roomId];
 
-              if (gameState == 'playing' && 
-                  !_isNavigating && 
+              if (gameState == 'playing' &&
+                  !_isNavigating &&
                   hostId != currentUser?.uid &&
-                  startedAt != null && 
+                  startedAt != null &&
                   startedAt != lastPlayedAt) {
-                
+
                 _isNavigating = true;
                 _playedGames[widget.roomId] = startedAt;
 
@@ -157,8 +156,8 @@ class _LobbyContentState extends State<LobbyContent> {
             SelectableText(
               "Room code: ${widget.roomId}",
               style: TextStyle(
-                fontSize: widget.isEmbedded ? 16 : 18, 
-                fontWeight: FontWeight.bold, 
+                fontSize: widget.isEmbedded ? 16 : 18,
+                fontWeight: FontWeight.bold,
                 color: headingColor,
               ),
             ),
@@ -166,8 +165,8 @@ class _LobbyContentState extends State<LobbyContent> {
             const Text(
               "Spelers in de lobby:",
               style: TextStyle(
-                fontSize: 18, 
-                color: headingColor, 
+                fontSize: 18,
+                color: headingColor,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -230,7 +229,7 @@ class _LobbyContentState extends State<LobbyContent> {
                               style: TextStyle(color: Colors.orange, fontWeight: FontWeight.bold),
                             ),
                           ),
-                        
+
                         ElevatedButton(
                           style: ElevatedButton.styleFrom(
                             backgroundColor: primaryColor,
@@ -245,15 +244,15 @@ class _LobbyContentState extends State<LobbyContent> {
                           child: Text(
                             roomData['gameState'] == 'playing' ? "HERSTART GAME" : "START GAME VOOR IEDEREEN",
                             style: const TextStyle(
-                              color: Colors.white, 
-                              fontSize: 18, 
+                              color: Colors.white,
+                              fontSize: 18,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                         ),
                         const SizedBox(height: 10),
                       ],
-                      
+
                       TextButton(
                         onPressed: _leaveRoom,
                         child: const Text(
