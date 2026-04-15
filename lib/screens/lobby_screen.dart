@@ -6,24 +6,13 @@ import '../services/room_service.dart';
 import '../const.dart';
 import 'home_page.dart';
 
-class RoomLobbyScreen extends StatefulWidget {
+class RoomLobbyScreen extends StatelessWidget {
   final String roomId;
 
   const RoomLobbyScreen({super.key, required this.roomId});
 
   @override
-  State<RoomLobbyScreen> createState() => _RoomLobbyScreenState();
-}
-
-class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
-  final RoomService _service = RoomService();
-  bool _isNavigating = false;
-  Timestamp? _lastGameStartedAt; // Houdt bij welke gamesessie we al zijn binnengegaan
-
-  @override
   Widget build(BuildContext context) {
-    final currentUser = FirebaseAuth.instance.currentUser;
-
     return Scaffold(
       backgroundColor: backgroundColor,
       appBar: AppBar(
@@ -39,174 +28,240 @@ class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
         ),
         centerTitle: true,
       ),
-      body: Stack(
-        children: [
-          StreamBuilder<DocumentSnapshot>(
-            stream: _service.roomStream(widget.roomId),
-            builder: (context, snapshot) {
-              if (snapshot.hasData && snapshot.data!.exists) {
-                final data = snapshot.data!.data() as Map<String, dynamic>;
-                final gameState = data['gameState'];
-                final startedAt = data['startedAt'] as Timestamp?;
+      body: LobbyContent(roomId: roomId),
+    );
+  }
+}
 
-                if (gameState == 'playing' && 
-                    !_isNavigating && 
-                    startedAt != null && 
-                    startedAt != _lastGameStartedAt) {
-                  
-                  _isNavigating = true;
-                  _lastGameStartedAt = startedAt;
+class LobbyContent extends StatefulWidget {
+  final String roomId;
+  final bool isEmbedded;
+  final VoidCallback? onLeave;
 
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    if (mounted) {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => HomePage(
-                            difficulty: "Medium",
-                            roomId: widget.roomId,
-                          ),
-                        ),
-                      ).then((_) {
-                        if (mounted) {
-                          setState(() {
-                            _isNavigating = false;
-                          });
-                        }
-                      });
-                    }
-                  });
-                }
-              }
-              return const SizedBox.shrink();
-            },
+  const LobbyContent({
+    super.key, 
+    required this.roomId, 
+    this.isEmbedded = false,
+    this.onLeave,
+  });
+
+  @override
+  State<LobbyContent> createState() => _LobbyContentState();
+}
+
+class _LobbyContentState extends State<LobbyContent> {
+  final RoomService _service = RoomService();
+  bool _isNavigating = false;
+  
+  static final Map<String, Timestamp> _playedGames = {};
+
+  Future<void> _leaveRoom() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Lobby verlaten?"),
+        content: const Text("Weet je zeker dat je deze lobby wilt verlaten?"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text("Annuleren"),
           ),
-          Column(
-            children: [
-              const SizedBox(height: 20),
-              Center(
-                child: QrImageView(
-                  data: widget.roomId,
-                  size: 180,
-                  backgroundColor: Colors.white,
-                ),
-              ),
-              const SizedBox(height: 10),
-              SelectableText(
-                "Room code: ${widget.roomId}",
-                style: const TextStyle(
-                  fontSize: 18, 
-                  fontWeight: FontWeight.bold, 
-                  color: headingColor,
-                ),
-              ),
-              const Divider(height: 30),
-              const Text(
-                "Spelers in de lobby:",
-                style: TextStyle(
-                  fontSize: 20, 
-                  color: headingColor, 
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              Expanded(
-                child: StreamBuilder<QuerySnapshot>(
-                  stream: _service.playersStream(widget.roomId),
-                  builder: (context, snapshot) {
-                    if (!snapshot.hasData) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-
-                    final players = snapshot.data!.docs;
-
-                    return ListView.builder(
-                      itemCount: players.length,
-                      itemBuilder: (context, index) {
-                        final data = players[index].data() as Map<String, dynamic>;
-
-                        return ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: Colors.transparent,
-                            backgroundImage: AssetImage(
-                              'lib/images/profile${data['photoId'] ?? 1}.png',
-                            ),
-                          ),
-                          title: Text(
-                            data['nickname'] ?? "Onbekend",
-                            style: const TextStyle(
-                                color: headingColor,
-                                fontWeight: FontWeight.bold
-                            ),
-                          ),
-                          trailing: Text(
-                            "Score: ${data['score'] ?? 0}",
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                        );
-                      },
-                    );
-                  },
-                ),
-              ),
-              // Host controls: Alleen de host ziet de startknop
-              StreamBuilder<DocumentSnapshot>(
-                stream: _service.roomStream(widget.roomId),
-                builder: (context, snapshot) {
-                  if (!snapshot.hasData || !snapshot.data!.exists) return const SizedBox();
-                  final roomData = snapshot.data!.data() as Map<String, dynamic>;
-                  final isHost = roomData['hostId'] == currentUser?.uid;
-
-                  if (isHost) {
-                    return Padding(
-                      padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 70.0),
-                      child: Column(
-                        children: [
-                          if (roomData['gameState'] == 'playing')
-                            const Padding(
-                              padding: EdgeInsets.only(bottom: 20),
-                              child: Text(
-                                "Game is momenteel bezig...",
-                                style: TextStyle(color: Colors.orange, fontWeight: FontWeight.bold),
-                              ),
-                            ),
-                          
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: primaryColor,
-                              minimumSize: const Size(double.infinity, 50),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(15),
-                              ),
-                            ),
-                            onPressed: () {
-                              _service.startGame(widget.roomId);
-                            },
-                            child: Text(
-                              roomData['gameState'] == 'playing' ? "HERSTART GAME" : "START GAME VOOR IEDEREEN",
-                              style: const TextStyle(
-                                color: Colors.white, 
-                                fontSize: 18, 
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-                  return const Padding(
-                    padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 200.0),
-                    child: Text(
-                      "Wacht tot de host de game start...",
-                      style: TextStyle(color: Colors.grey, fontStyle: FontStyle.italic),
-                    ),
-                  );
-                },
-              ),
-            ],
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text("Verlaten", style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
+    );
+
+    if (confirmed == true) {
+      await _service.leaveRoom(widget.roomId);
+      if (mounted) {
+        if (widget.onLeave != null) {
+          widget.onLeave!();
+        } else {
+          Navigator.of(context).popUntil((route) => route.isFirst);
+        }
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final currentUser = FirebaseAuth.instance.currentUser;
+
+    return Stack(
+      children: [
+        StreamBuilder<DocumentSnapshot>(
+          stream: _service.roomStream(widget.roomId),
+          builder: (context, snapshot) {
+            if (snapshot.hasData && snapshot.data!.exists) {
+              final data = snapshot.data!.data() as Map<String, dynamic>;
+              final gameState = data['gameState'];
+              final startedAt = data['startedAt'] as Timestamp?;
+              final hostId = data['hostId'];
+              
+              final lastPlayedAt = _playedGames[widget.roomId];
+
+              if (gameState == 'playing' && 
+                  !_isNavigating && 
+                  hostId != currentUser?.uid &&
+                  startedAt != null && 
+                  startedAt != lastPlayedAt) {
+                
+                _isNavigating = true;
+                _playedGames[widget.roomId] = startedAt;
+
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => HomePage(
+                          difficulty: "Medium",
+                          roomId: widget.roomId,
+                        ),
+                      ),
+                    ).then((_) {
+                      if (mounted) {
+                        setState(() {
+                          _isNavigating = false;
+                        });
+                      }
+                    });
+                  }
+                });
+              }
+            }
+            return const SizedBox.shrink();
+          },
+        ),
+        Column(
+          children: [
+            const SizedBox(height: 20),
+            Center(
+              child: QrImageView(
+                data: widget.roomId,
+                size: widget.isEmbedded ? 140 : 180,
+                backgroundColor: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 10),
+            SelectableText(
+              "Room code: ${widget.roomId}",
+              style: TextStyle(
+                fontSize: widget.isEmbedded ? 16 : 18, 
+                fontWeight: FontWeight.bold, 
+                color: headingColor,
+              ),
+            ),
+            const Divider(height: 30),
+            const Text(
+              "Spelers in de lobby:",
+              style: TextStyle(
+                fontSize: 18, 
+                color: headingColor, 
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            Expanded(
+              child: StreamBuilder<QuerySnapshot>(
+                stream: _service.playersStream(widget.roomId),
+                builder: (context, snapshot) {
+                  if (!snapshot.hasData) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+
+                  final players = snapshot.data!.docs;
+
+                  return ListView.builder(
+                    itemCount: players.length,
+                    itemBuilder: (context, index) {
+                      final data = players[index].data() as Map<String, dynamic>;
+
+                      return ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: Colors.transparent,
+                          backgroundImage: AssetImage(
+                            'lib/images/profile${data['photoId'] ?? 1}.png',
+                          ),
+                        ),
+                        title: Text(
+                          data['nickname'] ?? "Onbekend",
+                          style: const TextStyle(
+                              color: headingColor,
+                              fontWeight: FontWeight.bold
+                          ),
+                        ),
+                        trailing: Text(
+                          "Score: ${data['score'] ?? 0}",
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+            StreamBuilder<DocumentSnapshot>(
+              stream: _service.roomStream(widget.roomId),
+              builder: (context, snapshot) {
+                if (!snapshot.hasData || !snapshot.data!.exists) return const SizedBox();
+                final roomData = snapshot.data!.data() as Map<String, dynamic>;
+                final isHost = roomData['hostId'] == currentUser?.uid;
+
+                return Padding(
+                  padding: EdgeInsets.fromLTRB(20.0, 10.0, 20.0, widget.isEmbedded ? 20.0 : 40.0),
+                  child: Column(
+                    children: [
+                      if (isHost) ...[
+                        if (roomData['gameState'] == 'playing')
+                          const Padding(
+                            padding: EdgeInsets.only(bottom: 10),
+                            child: Text(
+                              "Game is momenteel bezig...",
+                              style: TextStyle(color: Colors.orange, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: primaryColor,
+                            minimumSize: const Size(double.infinity, 50),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                          ),
+                          onPressed: () {
+                            _service.startGame(widget.roomId);
+                          },
+                          child: Text(
+                            roomData['gameState'] == 'playing' ? "HERSTART GAME" : "START GAME VOOR IEDEREEN",
+                            style: const TextStyle(
+                              color: Colors.white, 
+                              fontSize: 18, 
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                      ],
+                      
+                      TextButton(
+                        onPressed: _leaveRoom,
+                        child: const Text(
+                          "Lobby verlaten",
+                          style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

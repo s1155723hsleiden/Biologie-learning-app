@@ -15,9 +15,41 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final RoomService _roomService = RoomService();
+  String? _currentRoomId;
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkCurrentRoom();
+  }
+
+  Future<void> _checkCurrentRoom() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      _currentRoomId = prefs.getString('current_room_id');
+      _isLoading = false;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (_currentRoomId != null) {
+      return LobbyContent(
+        roomId: _currentRoomId!,
+        isEmbedded: true,
+        onLeave: () {
+          setState(() {
+            _currentRoomId = null;
+          });
+        },
+      );
+    }
+
     return Center(
       child: SingleChildScrollView(
         child: Column(
@@ -55,11 +87,12 @@ class _HomeScreenState extends State<HomeScreen> {
               context,
               "Join een Room",
               highlightColor,
-                  () {
-                Navigator.push(
+                  () async {
+                await Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const JoinRoomScreen()),
                 );
+                _checkCurrentRoom();
               },
               textColor: Colors.black,
             ),
@@ -76,14 +109,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 final prefs = await SharedPreferences.getInstance();
                 await prefs.setString('current_room_id', roomId.toUpperCase());
 
-                if (!mounted) return;
-
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => RoomLobbyScreen(roomId: roomId),
-                  ),
-                );
+                _checkCurrentRoom();
               },
             ),
           ],

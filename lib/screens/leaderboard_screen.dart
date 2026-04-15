@@ -5,6 +5,7 @@ import '../services/leaderboard_service.dart';
 import '../services/room_service.dart';
 import '../const.dart';
 import 'join_room_screen.dart';
+import 'lobby_screen.dart';
 
 class LeaderboardScreen extends StatefulWidget {
   const LeaderboardScreen({super.key});
@@ -76,6 +77,22 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                     Text(
                       "Room Code: $currentRoomId",
                       style: const TextStyle(fontWeight: FontWeight.bold, color: headingColor),
+                    ),
+                    const SizedBox(width: 15),
+                    TextButton.icon(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => RoomLobbyScreen(roomId: currentRoomId),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.arrow_forward, size: 16, color: primaryColor),
+                      label: const Text(
+                        "Naar Lobby",
+                        style: TextStyle(color: primaryColor, fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ],
                 ),
