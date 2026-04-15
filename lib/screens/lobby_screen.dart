@@ -18,7 +18,35 @@ class RoomLobbyScreen extends StatefulWidget {
 class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
   final RoomService _service = RoomService();
   bool _isNavigating = false;
-  Timestamp? _lastGameStartedAt; // Houdt bij welke gamesessie we al zijn binnengegaan
+
+  static final Map<String, Timestamp> _playedGames = {};
+
+  Future<void> _leaveRoom() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Lobby verlaten?"),
+        content: const Text("Weet je zeker dat je deze lobby wilt verlaten?"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text("Annuleren"),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text("Verlaten", style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await _service.leaveRoom(widget.roomId);
+      if (mounted) {
+        Navigator.of(context).popUntil((route) => route.isFirst);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,14 +76,19 @@ class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
                 final data = snapshot.data!.data() as Map<String, dynamic>;
                 final gameState = data['gameState'];
                 final startedAt = data['startedAt'] as Timestamp?;
+                final hostId = data['hostId'];
+                
+                final lastPlayedAt = _playedGames[widget.roomId];
+
 
                 if (gameState == 'playing' && 
                     !_isNavigating && 
+                    hostId != currentUser?.uid &&
                     startedAt != null && 
-                    startedAt != _lastGameStartedAt) {
+                    startedAt != lastPlayedAt) {
                   
                   _isNavigating = true;
-                  _lastGameStartedAt = startedAt;
+                  _playedGames[widget.roomId] = startedAt;
 
                   WidgetsBinding.instance.addPostFrameCallback((_) {
                     if (mounted) {
@@ -148,7 +181,7 @@ class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
                   },
                 ),
               ),
-              // Host controls: Alleen de host ziet de startknop
+
               StreamBuilder<DocumentSnapshot>(
                 stream: _service.roomStream(widget.roomId),
                 builder: (context, snapshot) {
@@ -156,11 +189,11 @@ class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
                   final roomData = snapshot.data!.data() as Map<String, dynamic>;
                   final isHost = roomData['hostId'] == currentUser?.uid;
 
-                  if (isHost) {
-                    return Padding(
-                      padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 70.0),
-                      child: Column(
-                        children: [
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 40.0),
+                    child: Column(
+                      children: [
+                        if (isHost) ...[
                           if (roomData['gameState'] == 'playing')
                             const Padding(
                               padding: EdgeInsets.only(bottom: 20),
@@ -190,15 +223,18 @@ class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
                               ),
                             ),
                           ),
+                          const SizedBox(height: 10),
                         ],
-                      ),
-                    );
-                  }
-                  return const Padding(
-                    padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 200.0),
-                    child: Text(
-                      "Wacht tot de host de game start...",
-                      style: TextStyle(color: Colors.grey, fontStyle: FontStyle.italic),
+                        
+
+                        TextButton(
+                          onPressed: _leaveRoom,
+                          child: const Text(
+                            "Lobby verlaten",
+                            style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
                     ),
                   );
                 },
