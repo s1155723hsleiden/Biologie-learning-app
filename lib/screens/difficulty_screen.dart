@@ -3,7 +3,9 @@ import '../const.dart';
 import 'game_instructions_screen.dart';
 
 class DifficultyScreen extends StatefulWidget {
-  const DifficultyScreen({super.key});
+  final int gameId;
+
+  const DifficultyScreen({super.key, required this.gameId});
 
   @override
   State<DifficultyScreen> createState() => _DifficultyScreenState();
@@ -16,15 +18,75 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => GameInstructionsScreen(difficulty: selectedLevel == 1 ? "Makkelijk" : "Gemiddeld"),
+        builder: (_) => GameInstructionsScreen(
+          difficulty: selectedLevel == 1 ? "Makkelijk" : "Gemiddeld",
+          gameId: widget.gameId,
+        ),
       ),
     );
   }
 
+  Map<String, String> getGameData(int gameId) {
+    switch (gameId) {
+      case 1:
+        return {
+          "title": "Medicijn Match",
+          "subtitle": "Sorteer het juiste geneesmiddel",
+          "description":
+          "Sleep elk medicijn naar de juiste categorie: biologisch, chemisch of alternatief.",
+          "explanation":
+          "Biologische geneesmiddelen worden gemaakt met behulp van levende cellen of organismen en richten zich vaak op zeer specifieke targets in het lichaam.\n\n"
+              "Kenmerken:\n"
+              "- Complexe geneesmiddelen\n"
+              "- Zeer specifiek werkingsmechanisme\n"
+              "- Moeilijk en complex productieproces\n\n"
+              "Chemische geneesmiddelen bestaan uit synthetisch ontworpen moleculen die volledig in het laboratorium worden gemaakt.\n\n"
+              "Kenmerken:\n"
+              "- Volledig gesynthetiseerd in het lab\n"
+              "- Goed reproduceerbaar en schaalbaar\n"
+              "- Gericht ontworpen om precies in te grijpen op ziekteprocessen in het lichaam\n\n"
+              "Alternatieve geneesmiddelen zijn natuurlijke of traditionele middelen die vaak niet of beperkt wetenschappelijk zijn onderzocht.\n\n"
+              "Kenmerken:\n"
+              "- Vaak gebaseerd op natuurlijke producten of traditionele kennis\n"
+              "- Effect is niet altijd wetenschappelijk bewezen\n"
+              "- Werken vaak vooral symptomatisch (klachten verlichten)",
+          "image": "lib/images/pill.png",
+        };
+      case 2:
+        return {
+          "title": "Ontwikkelingsproces",
+          "subtitle": "Van medicijn tot werking",
+          "description":
+          "Ontdek hoe een medicijn zich door het lichaam ontwikkelt!",
+          "explanation": "Hier komt uitleg voor game 2...",
+          "image": "lib/images/pill.png",
+        };
+      case 3:
+        return {
+          "title": "Route door het lichaam",
+          "subtitle": "Volg het pad",
+          "description":
+          "Volg de route die een medicijn aflegt door het lichaam!",
+          "explanation": "Hier komt uitleg voor game 3...",
+          "image": "lib/images/pill.png",
+        };
+      default:
+        return {
+          "title": "Onbekende game",
+          "subtitle": "",
+          "description": "",
+          "explanation": "Hier komt uitleg voor game 2...",
+          "image": "lib/images/pill.png",
+        };
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final gameData = getGameData(widget.gameId);
+
     return Scaffold(
-      backgroundColor:backgroundColor,
+      backgroundColor: backgroundColor,
       appBar: AppBar(
         backgroundColor: secondaryColor,
         elevation: 0,
@@ -53,7 +115,8 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
                 ),
               ),
             ),
-            // Main Card
+
+            // 🔥 MAIN CARD (NU DYNAMISCH)
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 25),
               decoration: BoxDecoration(
@@ -63,49 +126,58 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
               child: Column(
                 children: [
                   const SizedBox(height: 20),
+
                   Image.asset(
-                    'lib/images/pill.png',
+                    gameData["image"]!,
                     height: 80,
                   ),
+
                   const SizedBox(height: 10),
-                  const Text(
-                    "Ontstekingsremmer",
-                    style: TextStyle(
+
+                  Text(
+                    gameData["title"]!,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
                     ),
                   ),
+
                   const SizedBox(height: 15),
                   const Divider(color: Colors.white, height: 1),
+
                   Padding(
                     padding: const EdgeInsets.all(20.0),
                     child: Column(
                       children: [
-                        const Text(
-                          "De bescherming voor je lever",
-                          style: TextStyle(
+                        Text(
+                          gameData["subtitle"]!,
+                          style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
                             fontSize: 18,
                           ),
                           textAlign: TextAlign.center,
                         ),
+
                         const SizedBox(height: 10),
-                        const Text(
-                          "Stop de ontsteking in de grootste chemische fabriek van het lichaam!",
-                          style: TextStyle(
+
+                        Text(
+                          gameData["description"]!,
+                          style: const TextStyle(
                             color: Colors.white,
                             fontSize: 14,
                           ),
                           textAlign: TextAlign.center,
                         ),
+
                         const SizedBox(height: 20),
-                        const Text(
-                          "Uitleg",
-                          style: TextStyle(
+
+                        Text(
+                          gameData["explanation"]!,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
                             color: Colors.white70,
-                            decoration: TextDecoration.underline,
                             fontSize: 14,
                           ),
                         ),
@@ -115,8 +187,10 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
                 ],
               ),
             ),
+
             const SizedBox(height: 30),
-            // Level Selection
+
+            // LEVEL SELECTIE
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -125,14 +199,17 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
                 _levelButton(2, 'lib/images/img_3.png'),
               ],
             ),
+
             const SizedBox(height: 20),
-            // Notice
+
+            // NOTICE
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 40),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.report_problem, color: Colors.orange, size: 18),
+                  const Icon(Icons.report_problem,
+                      color: Colors.orange, size: 18),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -148,8 +225,10 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
                 ],
               ),
             ),
+
             const SizedBox(height: 30),
-            // Start Button
+
+            // START BUTTON
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 50),
               child: ElevatedButton(
@@ -171,6 +250,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
                 ),
               ),
             ),
+
             const SizedBox(height: 40),
           ],
         ),
@@ -187,18 +267,20 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
         });
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        padding:
+        const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? primaryColor : primaryColor.withOpacity(0.7),
+          color:
+          isSelected ? primaryColor : primaryColor.withOpacity(0.7),
           borderRadius: BorderRadius.circular(12),
           boxShadow: isSelected
               ? [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.3),
-                    blurRadius: 5,
-                    offset: const Offset(0, 3),
-                  )
-                ]
+            BoxShadow(
+              color: Colors.black.withOpacity(0.3),
+              blurRadius: 5,
+              offset: const Offset(0, 3),
+            )
+          ]
               : null,
         ),
         child: Row(

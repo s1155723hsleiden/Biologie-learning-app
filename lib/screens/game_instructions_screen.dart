@@ -5,8 +5,13 @@ import 'home_page.dart';
 
 class GameInstructionsScreen extends StatelessWidget {
   final String difficulty;
+  final int gameId;
 
-  const GameInstructionsScreen({super.key, required this.difficulty});
+  const GameInstructionsScreen({
+    super.key,
+    required this.difficulty,
+    required this.gameId,
+  });
 
   @override
   Widget build(BuildContext context) {
