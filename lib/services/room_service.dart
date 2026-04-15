@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class RoomService {
   final FirebaseFirestore _firestore;
@@ -75,6 +76,25 @@ class RoomService {
       'uid': user.uid,
       'photoId': photoId,
     });
+  }
+
+  Future<void> leaveRoom(String roomId) async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+
+    final normalizedId = roomId.trim().toUpperCase();
+    
+    // Verwijder speler uit de subcollectie
+    await _firestore
+        .collection('rooms')
+        .doc(normalizedId)
+        .collection('players')
+        .doc(user.uid)
+        .delete();
+
+    // Verwijder de kamer-ID uit SharedPreferences
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('current_room_id');
   }
 
   Stream<QuerySnapshot> playersStream(String roomId) {
