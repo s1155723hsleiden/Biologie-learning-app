@@ -58,6 +58,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
           "subtitle": "Van medicijn tot werking",
           "description":
           "Ontdek hoe een medicijn zich door het lichaam ontwikkelt!",
+          "explanation": "Hier komt uitleg voor game 2...",
           "image": "lib/images/pill.png",
         };
       case 3:
@@ -66,6 +67,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
           "subtitle": "Volg het pad",
           "description":
           "Volg de route die een medicijn aflegt door het lichaam!",
+          "explanation": "Hier komt uitleg voor game 3...",
           "image": "lib/images/pill.png",
         };
       default:
@@ -73,6 +75,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
           "title": "Onbekende game",
           "subtitle": "",
           "description": "",
+          "explanation": "Hier komt uitleg voor game 2...",
           "image": "lib/images/pill.png",
         };
     }
