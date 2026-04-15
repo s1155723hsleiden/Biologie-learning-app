@@ -35,7 +35,21 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
           "description":
           "Sleep elk medicijn naar de juiste categorie: biologisch, chemisch of alternatief.",
           "explanation":
-          "Biologische geneesmiddelen worden gemaakt met behulp van levende cellen of organismen. Ze bootsen vaak natuurlijke processen in het lichaam na en zijn meestal complexer dan synthetische medicijnen.",
+          "Biologische geneesmiddelen worden gemaakt met behulp van levende cellen of organismen en richten zich vaak op zeer specifieke targets in het lichaam.\n\n"
+              "Kenmerken:\n"
+              "- Complexe geneesmiddelen\n"
+              "- Zeer specifiek werkingsmechanisme\n"
+              "- Moeilijk en complex productieproces\n\n"
+              "Chemische geneesmiddelen bestaan uit synthetisch ontworpen moleculen die volledig in het laboratorium worden gemaakt.\n\n"
+              "Kenmerken:\n"
+              "- Volledig gesynthetiseerd in het lab\n"
+              "- Goed reproduceerbaar en schaalbaar\n"
+              "- Gericht ontworpen om precies in te grijpen op ziekteprocessen in het lichaam\n\n"
+              "Alternatieve geneesmiddelen zijn natuurlijke of traditionele middelen die vaak niet of beperkt wetenschappelijk zijn onderzocht.\n\n"
+              "Kenmerken:\n"
+              "- Vaak gebaseerd op natuurlijke producten of traditionele kennis\n"
+              "- Effect is niet altijd wetenschappelijk bewezen\n"
+              "- Werken vaak vooral symptomatisch (klachten verlichten)",
           "image": "lib/images/pill.png",
         };
       case 2:
