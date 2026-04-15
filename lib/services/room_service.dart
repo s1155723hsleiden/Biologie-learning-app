@@ -11,12 +11,26 @@ class RoomService {
   RoomService({
     FirebaseFirestore? firestore,
     FirebaseAuth? auth,
-  })  : _firestore = firestore ??
-            FirebaseFirestore.instanceFor(
-              app: Firebase.app(),
-              databaseId: 'uxademed1',
-            ),
-        _auth = auth ?? FirebaseAuth.instance;
+  })  : _firestore = firestore ?? _defaultFirestore(),
+        _auth = auth ?? _defaultAuth();
+
+  static FirebaseFirestore _defaultFirestore() {
+    try {
+      return FirebaseFirestore.instanceFor(app: Firebase.app(), databaseId: 'uxademed1');
+    } catch (e) {
+      return FirebaseFirestore.instance;
+    }
+  }
+
+  static FirebaseAuth _defaultAuth() {
+    try {
+      return FirebaseAuth.instance;
+    } catch (e) {
+      return FirebaseAuth.instance;
+    }
+  }
+
+  FirebaseAuth get auth => _auth;
 
   String _generateRoomCode() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';

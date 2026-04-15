@@ -1,4 +1,3 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -8,8 +7,9 @@ import 'home_page.dart';
 
 class RoomLobbyScreen extends StatelessWidget {
   final String roomId;
+  final RoomService? roomService;
 
-  const RoomLobbyScreen({super.key, required this.roomId});
+  const RoomLobbyScreen({super.key, required this.roomId, this.roomService});
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +24,7 @@ class RoomLobbyScreen extends StatelessWidget {
         ),
         centerTitle: true,
       ),
-      body: LobbyContent(roomId: roomId),
+      body: LobbyContent(roomId: roomId, roomService: roomService),
     );
   }
 }
@@ -33,12 +33,14 @@ class LobbyContent extends StatefulWidget {
   final String roomId;
   final bool isEmbedded;
   final VoidCallback? onLeave;
+  final RoomService? roomService;
 
   const LobbyContent({
     super.key, 
     required this.roomId, 
     this.isEmbedded = false,
     this.onLeave,
+    this.roomService,
   });
 
   @override
@@ -46,10 +48,17 @@ class LobbyContent extends StatefulWidget {
 }
 
 class _LobbyContentState extends State<LobbyContent> {
-  final RoomService _service = RoomService();
+  late final RoomService _service;
   bool _isNavigating = false;
   
-  static final Map<String, Timestamp> _playedGames = {};
+  // Maak dit non-static om vervuiling tussen tests te voorkomen
+  final Map<String, Timestamp> _playedGames = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _service = widget.roomService ?? RoomService();
+  }
 
   Future<void> _leaveRoom() async {
     final confirmed = await showDialog<bool>(
@@ -84,7 +93,8 @@ class _LobbyContentState extends State<LobbyContent> {
 
   @override
   Widget build(BuildContext context) {
-    final currentUser = FirebaseAuth.instance.currentUser;
+    // Gebruik de geinjecteerde auth (belangrijk voor tests)
+    final currentUser = _service.auth.currentUser;
 
     return Stack(
       children: [
@@ -116,6 +126,7 @@ class _LobbyContentState extends State<LobbyContent> {
                         builder: (_) => HomePage(
                           difficulty: "Medium",
                           roomId: widget.roomId,
+                          roomService: _service,
                         ),
                       ),
                     ).then((_) {
