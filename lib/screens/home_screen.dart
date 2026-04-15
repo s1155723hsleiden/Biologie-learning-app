@@ -7,20 +7,23 @@ import '../services/room_service.dart';
 
 class HomeScreen extends StatefulWidget {
   final VoidCallback? onGoToGames;
-  const HomeScreen({super.key, this.onGoToGames});
+  final RoomService? roomService;
+
+  const HomeScreen({super.key, this.onGoToGames, this.roomService});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final RoomService _roomService = RoomService();
+  late final RoomService _roomService;
   String? _currentRoomId;
   bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
+    _roomService = widget.roomService ?? RoomService();
     _checkCurrentRoom();
   }
 
@@ -42,6 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return LobbyContent(
         roomId: _currentRoomId!,
         isEmbedded: true,
+        roomService: _roomService,
         onLeave: () {
           setState(() {
             _currentRoomId = null;
