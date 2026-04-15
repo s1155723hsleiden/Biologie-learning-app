@@ -16,11 +16,7 @@ class RoomLobbyScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: backgroundColor,
       appBar: AppBar(
-        title: Image.asset(
-          'lib/images/header.png',
-          height: 40,
-          fit: BoxFit.contain,
-        ),
+        title: const Text("Lobby", style: TextStyle(color: textColor)),
         backgroundColor: secondaryColor,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: textColor),

@@ -28,16 +28,24 @@ class Medicine {
 class HomePage extends StatefulWidget {
   final String difficulty;
   final String? roomId;
+  final LeaderboardService? leaderboardService;
+  final RoomService? roomService;
 
-  const HomePage({super.key, required this.difficulty, this.roomId});
+  const HomePage({
+    super.key,
+    required this.difficulty,
+    this.roomId,
+    this.leaderboardService,
+    this.roomService,
+  });
 
   @override
   State<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
-  final LeaderboardService _leaderboardService = LeaderboardService();
-  final RoomService _roomService = RoomService();
+  late final LeaderboardService _leaderboardService;
+  late final RoomService _roomService;
   
   int score = 0;
   int currentMedicineIndex = 0;
@@ -106,6 +114,8 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
+    _leaderboardService = widget.leaderboardService ?? LeaderboardService();
+    _roomService = widget.roomService ?? RoomService();
     currentMedicine = medicines[currentMedicineIndex];
     stopwatch.start();
   }
