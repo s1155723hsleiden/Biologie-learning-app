@@ -97,7 +97,7 @@ class _HomePageState extends State<HomePage> {
       explanationCorrect: "Diclofenac wordt beschouwd als een chemisch geneesmiddel (synthetisch) omdat het een stof is die volledig in een laboratorium is ontwikkeld en geproduceerd via chemische synthese.",
       explanationWrongBio: "Dit middel wordt chemisch geproduceerd, er komen geen levende cellen aan te pas bij de productie.",
       explanationWrongChem: "Helemaal goed! Diclofenac is inderdaad een chemisch middel.",
-      explanationWrongAlt: "Hoewel het breed verkrijgbaar is, is het een geregistreerd geneesmiddel with a chemische basis.",
+      explanationWrongAlt: "Hoewel het breed verkrijgbaar is, is het een geregistreerd geneesmiddel met een chemische basis.",
     ),
     Medicine(
       name: "Kurkuma pillen",
