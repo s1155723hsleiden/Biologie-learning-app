@@ -30,7 +30,7 @@ class GameMenuScreen extends StatelessWidget {
 
           _gameCard(
             context,
-            "Ontwikkelingsproces in het lichaam",
+            "Ontwikkelingsproces",
             "lib/images/ld_2.png",
             2,
           ),
