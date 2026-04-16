@@ -6,11 +6,13 @@ import 'home_page.dart';
 class GameInstructionsScreen extends StatelessWidget {
   final String difficulty;
   final int gameId;
+  final String? roomId;
 
   const GameInstructionsScreen({
     super.key,
     required this.difficulty,
     required this.gameId,
+    this.roomId,
   });
 
   @override
@@ -83,7 +85,10 @@ class GameInstructionsScreen extends StatelessWidget {
                     Navigator.pushReplacement(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => HomePage(difficulty: difficulty),
+                        builder: (_) => HomePage(
+                          difficulty: difficulty,
+                          roomId: roomId,
+                        ),
                       ),
                     );
                   },

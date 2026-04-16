@@ -4,8 +4,9 @@ import 'game_instructions_screen.dart';
 
 class DifficultyScreen extends StatefulWidget {
   final int gameId;
+  final String? roomId;
 
-  const DifficultyScreen({super.key, required this.gameId});
+  const DifficultyScreen({super.key, required this.gameId, this.roomId});
 
   @override
   State<DifficultyScreen> createState() => _DifficultyScreenState();
@@ -21,6 +22,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
         builder: (_) => GameInstructionsScreen(
           difficulty: selectedLevel == 1 ? "Makkelijk" : "Gemiddeld",
           gameId: widget.gameId,
+          roomId: widget.roomId,
         ),
       ),
     );

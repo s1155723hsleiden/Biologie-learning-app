@@ -114,6 +114,7 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
+    medicines.shuffle(); // Randomize de volgorde van de medicijnen
     _leaderboardService = widget.leaderboardService ?? LeaderboardService();
     _roomService = widget.roomService ?? RoomService();
     currentMedicine = medicines[currentMedicineIndex];

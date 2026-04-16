@@ -3,7 +3,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../services/room_service.dart';
 import '../const.dart';
-import 'home_page.dart';
+import 'difficulty_screen.dart';
 
 class RoomLobbyScreen extends StatelessWidget {
   final String roomId;
@@ -122,10 +122,9 @@ class _LobbyContentState extends State<LobbyContent> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => HomePage(
-                          difficulty: "Medium",
-                          roomId: widget.roomId,
-                          roomService: _service,
+                        builder: (_) => DifficultyScreen(
+                          gameId: 1,
+                          roomId: widget.roomId, // ✅ roomId toegevoegd
                         ),
                       ),
                     ).then((_) {
@@ -240,6 +239,16 @@ class _LobbyContentState extends State<LobbyContent> {
                           ),
                           onPressed: () {
                             _service.startGame(widget.roomId);
+                            // De host gaat ook naar het difficulty screen
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => DifficultyScreen(
+                                  gameId: 1,
+                                  roomId: widget.roomId, // ✅ roomId toegevoegd
+                                ),
+                              ),
+                            );
                           },
                           child: Text(
                             roomData['gameState'] == 'playing' ? "HERSTART GAME" : "START GAME VOOR IEDEREEN",
