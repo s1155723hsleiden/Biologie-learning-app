@@ -657,10 +657,10 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
 
       if (answer.isCorrect) {
         int timeTaken = _stopwatch.elapsedMilliseconds;
-        int speedBonus = (1000 - (timeTaken / 10).clamp(0, 1000)).toInt();
-        _score += 500 + speedBonus;
+        int speedBonus = (400 - (timeTaken / 25).clamp(0, 400)).toInt();
+        _score += 250 + speedBonus;
       } else {
-        _score = (_score - 250).clamp(0, 999999);
+        _score = (_score - 125).clamp(0, 999999);
       }
     });
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:math' as math;
 import '../const.dart';
 import '../services/leaderboard_service.dart';
 import '../services/room_service.dart';
@@ -60,23 +61,25 @@ class _Minigame3ScreenState extends State<Minigame3Screen> {
 
   @override
   Widget build(BuildContext context) {
-    Widget content;
-    if (widget.showExcretie) {
-      content = _buildExcretieUI();
-    } else if (widget.showMetabolisme) {
-      content = _buildMetabolismeUI();
-    } else if (widget.showDistributie) {
-      content = _buildDistributieUI();
-    } else {
-      content = _buildAbsorptieUI();
-    }
-
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 600),
-        child: content,
+        child: _buildCurrentUI(),
       ),
     );
+  }
+
+  Widget _buildCurrentUI() {
+    if (widget.showExcretie) {
+      return _buildExcretieUI();
+    }
+    if (widget.showMetabolisme) {
+      return _buildMetabolismeUI();
+    }
+    if (widget.showDistributie) {
+      return _buildDistributieUI();
+    }
+    return _buildAbsorptieUI();
   }
 
   Widget _buildAbsorptieUI() {
@@ -146,57 +149,61 @@ class _Minigame3ScreenState extends State<Minigame3Screen> {
     return Scaffold(
       backgroundColor: const Color(0xFF4B0000),
       appBar: _buildAppBar(),
-      body: Stack(
-        children: [
-          Center(
-            child: Container(
-              width: 600 * 0.6,
-              height: double.infinity,
-              color: const Color(0xFF8B0000),
-            ),
-          ),
-          Column(
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          return Stack(
             children: [
-              const SizedBox(height: 60),
-              const Center(
-                child: Text(
-                  "Distributie",
-                  style: TextStyle(color: Colors.white, fontSize: 48, fontWeight: FontWeight.bold),
+              Center(
+                child: Container(
+                  width: constraints.maxWidth * 0.6,
+                  height: double.infinity,
+                  color: const Color(0xFF8B0000),
                 ),
               ),
-              const Center(
-                child: Text(
-                  "Je bevindt je in de bloedvaten.",
-                  style: TextStyle(color: Colors.white, fontSize: 18),
-                ),
+              Column(
+                children: [
+                  const SizedBox(height: 60),
+                  const Center(
+                    child: Text(
+                      "Distributie",
+                      style: TextStyle(color: Colors.white, fontSize: 48, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  const Center(
+                    child: Text(
+                      "Je bevindt je in de bloedvaten.",
+                      style: TextStyle(color: Colors.white, fontSize: 18),
+                    ),
+                  ),
+                  const Spacer(),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 40),
+                    child: Text(
+                      "Het medicijn reist door je lichaam",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w500),
+                    ),
+                  ),
+                  const Spacer(),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 60),
+                    child: _buildGaVerderButton(() {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (context) => Minigame3QuestionScreen(
+                          initialQuestionIndex: 3,
+                          currentScore: score,
+                          difficulty: widget.difficulty,
+                        )),
+                      );
+                    }),
+                  ),
+                ],
               ),
-              const Spacer(),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 40),
-                child: Text(
-                  "Het medicijn reist door je lichaam",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w500),
-                ),
-              ),
-              const Spacer(),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 60),
-                child: _buildGaVerderButton(() {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (context) => Minigame3QuestionScreen(
-                      initialQuestionIndex: 3,
-                      currentScore: score,
-                      difficulty: widget.difficulty,
-                    )),
-                  );
-                }),
-              ),
+              if (isPaused) _buildPauseMenu(),
             ],
-          ),
-          if (isPaused) _buildPauseMenu(),
-        ],
+          );
+        }
       ),
     );
   }
@@ -439,23 +446,21 @@ class KidneyPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()..color = const Color(0xFF1B0000)..style = PaintingStyle.fill;
-    
-    // Linkernier
+
     canvas.drawOval(
       Rect.fromCenter(
-        center: Offset(0, size.height * 0.5),
-        width: size.width * 0.6,
-        height: size.height * 0.5,
+        center: Offset(size.width * 0.28, size.height * 0.45),
+        width: size.width * 0.38,
+        height: size.height * 0.32,
       ),
       paint,
     );
-    
-    // Rechternier
+
     canvas.drawOval(
       Rect.fromCenter(
-        center: Offset(size.width, size.height * 0.5),
-        width: size.width * 0.6,
-        height: size.height * 0.5,
+        center: Offset(size.width * 0.72, size.height * 0.55),
+        width: size.width * 0.38,
+        height: size.height * 0.32,
       ),
       paint,
     );

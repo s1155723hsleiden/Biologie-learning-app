@@ -67,11 +67,22 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
       case 3:
         return {
           "title": "Route door het lichaam",
-          "subtitle": "Volg het pad",
+          "subtitle": "Volg het pad van het medicijn",
           "description":
-          "Volg de route die een medicijn aflegt door het lichaam!",
-          "explanation": "In deze game volg je de weg van een medicijn door de spijsvertering.",
-          "image": "lib/images/pill.png",
+          "Beantwoord vragen en begeleid het medicijn door het lichaam van opname tot uitscheiding.",
+          "explanation":
+          "In deze game volg je stap voor stap wat er met een medicijn gebeurt in het lichaam.\n\n"
+
+              "Je begint bij de opname van het medicijn:\n\n"
+
+              "Vervolgens wordt het medicijn vervoerd:\n\n"
+
+              "Daarna komt de afbraak:\n\n"
+
+              "Tot slot wordt het medicijn uitgescheiden\n\n"
+
+              "Beantwoord de vragen goed om het medicijn succesvol door het lichaam te begeleiden!",
+          "image": "lib/images/tablet.png",
         };
       default:
         return {
