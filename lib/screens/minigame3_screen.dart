@@ -12,6 +12,7 @@ class Minigame3Screen extends StatefulWidget {
   final bool showDistributie;
   final bool showMetabolisme;
   final bool showExcretie;
+  final int initialScore;
 
   const Minigame3Screen({
     super.key,
@@ -22,6 +23,7 @@ class Minigame3Screen extends StatefulWidget {
     this.showDistributie = false,
     this.showMetabolisme = false,
     this.showExcretie = false,
+    this.initialScore = 0,
   });
 
   @override
@@ -33,32 +35,48 @@ class _Minigame3ScreenState extends State<Minigame3Screen> {
   late final RoomService _roomService;
   
   bool isPaused = false;
+  late int score;
+  Stopwatch stopwatch = Stopwatch();
 
   @override
   void initState() {
     super.initState();
     _leaderboardService = widget.leaderboardService ?? LeaderboardService();
     _roomService = widget.roomService ?? RoomService();
+    score = widget.initialScore;
+    stopwatch.start();
   }
 
   void _togglePause() {
     setState(() {
       isPaused = !isPaused;
+      if (isPaused) {
+        stopwatch.stop();
+      } else {
+        stopwatch.start();
+      }
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    Widget content;
     if (widget.showExcretie) {
-      return _buildExcretieUI();
+      content = _buildExcretieUI();
+    } else if (widget.showMetabolisme) {
+      content = _buildMetabolismeUI();
+    } else if (widget.showDistributie) {
+      content = _buildDistributieUI();
+    } else {
+      content = _buildAbsorptieUI();
     }
-    if (widget.showMetabolisme) {
-      return _buildMetabolismeUI();
-    }
-    if (widget.showDistributie) {
-      return _buildDistributieUI();
-    }
-    return _buildAbsorptieUI();
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 600),
+        child: content,
+      ),
+    );
   }
 
   Widget _buildAbsorptieUI() {
@@ -106,9 +124,13 @@ class _Minigame3ScreenState extends State<Minigame3Screen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 60),
                 child: _buildGaVerderButton(() {
-                  Navigator.push(
+                  Navigator.pushReplacement(
                     context,
-                    MaterialPageRoute(builder: (context) => const Minigame3QuestionScreen(initialQuestionIndex: 0)),
+                    MaterialPageRoute(builder: (context) => Minigame3QuestionScreen(
+                      initialQuestionIndex: 0,
+                      currentScore: score,
+                      difficulty: widget.difficulty,
+                    )),
                   );
                 }),
               ),
@@ -128,7 +150,7 @@ class _Minigame3ScreenState extends State<Minigame3Screen> {
         children: [
           Center(
             child: Container(
-              width: MediaQuery.of(context).size.width * 0.6,
+              width: 600 * 0.6,
               height: double.infinity,
               color: const Color(0xFF8B0000),
             ),
@@ -163,7 +185,11 @@ class _Minigame3ScreenState extends State<Minigame3Screen> {
                 child: _buildGaVerderButton(() {
                   Navigator.pushReplacement(
                     context,
-                    MaterialPageRoute(builder: (context) => const Minigame3QuestionScreen(initialQuestionIndex: 3)),
+                    MaterialPageRoute(builder: (context) => Minigame3QuestionScreen(
+                      initialQuestionIndex: 3,
+                      currentScore: score,
+                      difficulty: widget.difficulty,
+                    )),
                   );
                 }),
               ),
@@ -212,7 +238,11 @@ class _Minigame3ScreenState extends State<Minigame3Screen> {
                 child: _buildGaVerderButton(() {
                   Navigator.pushReplacement(
                     context,
-                    MaterialPageRoute(builder: (context) => const Minigame3QuestionScreen(initialQuestionIndex: 6)),
+                    MaterialPageRoute(builder: (context) => Minigame3QuestionScreen(
+                      initialQuestionIndex: 6,
+                      currentScore: score,
+                      difficulty: widget.difficulty,
+                    )),
                   );
                 }),
               ),
@@ -226,7 +256,7 @@ class _Minigame3ScreenState extends State<Minigame3Screen> {
 
   Widget _buildExcretieUI() {
     return Scaffold(
-      backgroundColor: const Color(0xFF2B0000), // Nog donkerder
+      backgroundColor: const Color(0xFF2B0000), 
       appBar: _buildAppBar(),
       body: Stack(
         children: [
@@ -261,7 +291,11 @@ class _Minigame3ScreenState extends State<Minigame3Screen> {
                 child: _buildGaVerderButton(() {
                   Navigator.pushReplacement(
                     context,
-                    MaterialPageRoute(builder: (context) => const Minigame3QuestionScreen(initialQuestionIndex: 9)),
+                    MaterialPageRoute(builder: (context) => Minigame3QuestionScreen(
+                      initialQuestionIndex: 9,
+                      currentScore: score,
+                      difficulty: widget.difficulty,
+                    )),
                   );
                 }),
               ),
