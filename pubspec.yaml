@@ -32,11 +32,11 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "lib/images/StudieSTAPLogoV2.png"
+  image_path: "assets/images/StudieSTAPLogoV2.png"
   adaptive_icon_background: "#00FF00"
-  adaptive_icon_foreground: "lib/images/StudieSTAPLogoV2.png"
+  adaptive_icon_foreground: "assets/images/StudieSTAPLogoV2.png"
 
 flutter:
   uses-material-design: true
   assets:
-    - lib/images/
+    - assets/images/

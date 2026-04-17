@@ -55,7 +55,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               CircleAvatar(
                 radius: 60, // Iets groter gemaakt voor een mooie look
                 backgroundColor: Colors.transparent,
-                backgroundImage: AssetImage('lib/images/profile$photoId.png'),
+                backgroundImage: AssetImage('assets/images/profile$photoId.png'),
               ),
               const SizedBox(height: 20),
               Text(

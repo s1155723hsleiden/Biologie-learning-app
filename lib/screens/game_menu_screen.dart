@@ -24,21 +24,21 @@ class GameMenuScreen extends StatelessWidget {
           _gameCard(
             context,
             "Verschil tussen chemische, biologische en alternatieve geneesmiddelen",
-            "lib/images/Adobe Express - file.png",
+            "assets/images/Adobe Express - file.png",
             1,
           ),
 
           _gameCard(
             context,
             "Ontwikkelingsproces",
-            "lib/images/ld_2.png",
+            "assets/images/ld_2.png",
             2,
           ),
 
           _gameCard(
             context,
             "Route door het lichaam",
-            "lib/images/ld_3.png",
+            "assets/images/ld_3.png",
             3,
           ),
 

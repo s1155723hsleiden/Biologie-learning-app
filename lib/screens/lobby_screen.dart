@@ -188,7 +188,7 @@ class _LobbyContentState extends State<LobbyContent> {
                         leading: CircleAvatar(
                           backgroundColor: Colors.transparent,
                           backgroundImage: AssetImage(
-                            'lib/images/profile${data['photoId'] ?? 1}.png',
+                            'assets/images/profile${data['photoId'] ?? 1}.png',
                           ),
                         ),
                         title: Text(
