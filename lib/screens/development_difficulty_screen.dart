@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../const.dart';
 import 'development_game_screen.dart';
+import 'development_explanation_screen.dart';
 
 class DevelopmentDifficultyScreen extends StatefulWidget {
   final int gameId;
@@ -16,33 +17,26 @@ class _DevelopmentDifficultyScreenState extends State<DevelopmentDifficultyScree
   int selectedLevel = 1;
 
   void _startGame() {
-    if (selectedLevel == 1) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => DevelopmentGameScreen(
-            difficulty: "Makkelijk",
-            roomId: widget.roomId,
-          ),
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => DevelopmentGameScreen(
+          difficulty: selectedLevel == 1 ? "Makkelijk" : "Gemiddeld",
+          roomId: widget.roomId,
         ),
-      );
-    } else {
-      // Level 2 nog te implementeren of zelfde scherm met andere data
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Level 2 komt binnenkort!")),
-      );
-    }
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: backgroundColor,
       appBar: AppBar(
         backgroundColor: secondaryColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+          icon: const Icon(Icons.arrow_back_ios, color: textColor),
           onPressed: () => Navigator.pop(context),
         ),
         title: Image.asset(
@@ -57,8 +51,8 @@ class _DevelopmentDifficultyScreenState extends State<DevelopmentDifficultyScree
           // Notebook Header
           Container(
             width: double.infinity,
-            decoration: const BoxDecoration(
-              color: Color(0xFFF0F0F0),
+            decoration: BoxDecoration(
+              color: Colors.grey[200],
             ),
             child: Stack(
               children: [
@@ -78,20 +72,20 @@ class _DevelopmentDifficultyScreenState extends State<DevelopmentDifficultyScree
                   bottom: 0,
                   child: Container(
                     width: 2,
-                    color: Colors.red.withOpacity(0.5),
+                    color: accentColor.withOpacity(0.5),
                   ),
                 ),
               ],
             ),
           ),
           
-          // Zigzag / Torn paper effect
+          // Zigzag effect
           Container(
             height: 20,
             width: double.infinity,
-            color: const Color(0xFFF0F0F0),
+            color: Colors.grey[200],
             child: CustomPaint(
-              painter: ZigZagPainter(),
+              painter: ZigZagPainter(color: backgroundColor),
             ),
           ),
 
@@ -111,7 +105,33 @@ class _DevelopmentDifficultyScreenState extends State<DevelopmentDifficultyScree
                     ],
                   ),
 
-                  const SizedBox(height: 40),
+                  const SizedBox(height: 20),
+
+                  // NOTICE (Disclaimer)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 40),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.report_problem,
+                            color: Colors.orange, size: 18),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            "Let op! Level 2 gaat dieper in op de stof!",
+                            style: TextStyle(
+                              color: Colors.orange.shade800,
+                              fontSize: 12,
+                              fontStyle: FontStyle.italic,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 30),
 
                   // Start Game Button
                   Padding(
@@ -119,7 +139,7 @@ class _DevelopmentDifficultyScreenState extends State<DevelopmentDifficultyScree
                     child: ElevatedButton(
                       onPressed: _startGame,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF00C853),
+                        backgroundColor: primaryColor,
                         minimumSize: const Size(double.infinity, 60),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(15),
@@ -129,7 +149,7 @@ class _DevelopmentDifficultyScreenState extends State<DevelopmentDifficultyScree
                       child: const Text(
                         "Start Game",
                         style: TextStyle(
-                          color: Colors.white,
+                          color: textColor,
                           fontWeight: FontWeight.bold,
                           fontSize: 28,
                         ),
@@ -146,15 +166,21 @@ class _DevelopmentDifficultyScreenState extends State<DevelopmentDifficultyScree
                       fontSize: 20,
                       fontStyle: FontStyle.italic,
                       fontWeight: FontWeight.w500,
+                      color: headingColor,
                     ),
                   ),
                   const SizedBox(height: 10),
                   ElevatedButton(
                     onPressed: () {
-                      // Extra uitleg actie
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const DevelopmentExplanationScreen(),
+                        ),
+                      );
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF00C853),
+                      backgroundColor: primaryColor,
                       padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 12),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(25),
@@ -164,7 +190,7 @@ class _DevelopmentDifficultyScreenState extends State<DevelopmentDifficultyScree
                     child: const Text(
                       "Klik hier!",
                       style: TextStyle(
-                        color: Colors.white,
+                        color: textColor,
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                       ),
@@ -186,7 +212,7 @@ class _DevelopmentDifficultyScreenState extends State<DevelopmentDifficultyScree
       height: 45,
       decoration: const BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: Color(0xFF1D49A6), width: 2),
+          bottom: BorderSide(color: contrastColor, width: 2),
         ),
       ),
       padding: const EdgeInsets.only(left: 50, bottom: 5),
@@ -196,7 +222,7 @@ class _DevelopmentDifficultyScreenState extends State<DevelopmentDifficultyScree
         style: const TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w400,
-          color: Colors.black87,
+          color: headingColor,
         ),
       ),
     );
@@ -230,7 +256,7 @@ class _DevelopmentDifficultyScreenState extends State<DevelopmentDifficultyScree
             Text(
               "Level $level",
               style: const TextStyle(
-                color: Colors.white,
+                color: textColor,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -248,10 +274,13 @@ class _DevelopmentDifficultyScreenState extends State<DevelopmentDifficultyScree
 }
 
 class ZigZagPainter extends CustomPainter {
+  final Color color;
+  ZigZagPainter({required this.color});
+
   @override
   void paint(Canvas canvas, Size size) {
     Paint paint = Paint()
-      ..color = Colors.white
+      ..color = color
       ..style = PaintingStyle.fill;
 
     Path path = Path();
