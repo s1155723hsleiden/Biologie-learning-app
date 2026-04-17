@@ -27,7 +27,7 @@ class Mybacteria extends StatelessWidget {
           height: MediaQuery.of(context).size.height * 2 / 3 * bacteriaHeight,
           width: MediaQuery.of(context).size.width * bacteriaWidth / 2,
           child: Image.asset(
-            'lib/images/ibuprofen.png',
+            'assets/images/ibuprofen.png',
             fit: BoxFit.fill,
           ),
         ),

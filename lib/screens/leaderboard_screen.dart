@@ -277,7 +277,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         CircleAvatar(
           radius: 20,
           backgroundColor: Colors.transparent,
-          backgroundImage: AssetImage('lib/images/profile$photoId.png'),
+          backgroundImage: AssetImage('assets/images/profile$photoId.png'),
         ),
         SizedBox(
           width: 70,
@@ -340,7 +340,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             child: CircleAvatar(
               radius: 22,
               backgroundColor: Colors.transparent,
-              backgroundImage: AssetImage('lib/images/profile$photoId.png'),
+              backgroundImage: AssetImage('assets/images/profile$photoId.png'),
             ),
           ),
           const SizedBox(width: 15),

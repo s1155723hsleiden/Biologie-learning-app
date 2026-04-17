@@ -7,6 +7,7 @@ class Medicine {
   final String name;
   final String description;
   final String imagePath;
+  final String? framePath;
   final String category; // 'Bio', 'Chem', 'Alt'
   final String explanationCorrect;
   final String explanationWrongBio;
@@ -17,6 +18,7 @@ class Medicine {
     required this.name,
     required this.description,
     required this.imagePath,
+    this.framePath,
     required this.category,
     required this.explanationCorrect,
     required this.explanationWrongBio,
@@ -57,12 +59,13 @@ class _HomePageState extends State<HomePage> {
 
   late Medicine currentMedicine;
   Stopwatch stopwatch = Stopwatch();
+  List<Medicine> medicines = [];
 
-  final List<Medicine> medicines = [
+  final List<Medicine> _easyMedicines = [
     Medicine(
       name: "Ibuprofen",
       description: "Een pilletje uit de fabriek dat goed werkt tegen hoofdpijn of koorts. Je kan het makkelijk bij de drogist halen.",
-      imagePath: 'lib/images/img_4.png',
+      imagePath: 'assets/images/img_4.png',
       category: 'Chem',
       explanationCorrect: "Ibuprofen wordt beschouwd als een chemisch geneesmiddel omdat het een synthetische verbinding is, ontwikkeld in een laboratorium, en geen natuurlijk product dat direct uit een plant of dier wordt gewonnen.",
       explanationWrongBio: "Omdat dit medicijn uit levende organismen of cellen komt (biotechnologie), hoort het bij biologisch. Een gewone chemische fabriek kan dit complexe eiwit niet zomaar namaken.",
@@ -72,17 +75,17 @@ class _HomePageState extends State<HomePage> {
     Medicine(
       name: "Ontstekingseiwit-remmers",
       description: "Een eiwit dat in een lab is gemaakt om ernstige reuma te remmen. Het moet via een infuus of prik.",
-      imagePath: 'lib/images/or.png',
+      imagePath: 'assets/images/or.png',
       category: 'Bio',
       explanationCorrect: "Een ontstekingseiwit-remmer wordt een biologisch geneesmiddel (of 'biological') genoemd omdat het niet chemisch geproduceerd is, maar gemaakt wordt met behulp van levende cellen of organismen.",
       explanationWrongBio: "Omdat dit medicijn uit levende organismen of cellen komt (biotechnologie), hoort het bij biologisch.",
-      explanationWrongChem: "Dit middel is niet in een gewone fabriek gemaakt door stoffen te mengen, maar geproduceerd door levende cellen. Daarom is het biologisch.",
+      explanationWrongChem: "Dit middel is niet in een gewone fabriek gemaakt door stoffen te mengen, maar geproduceerd door levende cellen.",
       explanationWrongAlt: "Dit is een officieel geregistreerd medicijn dat op een complexe manier wordt gemaakt in een lab, niet een simpel natuurproduct.",
     ),
     Medicine(
       name: "Prednison",
       description: "Een krachtig geneesmiddel dat je hele afweersysteem onderdrukt om een zware aanval van darmontsteking snel te stoppen.",
-      imagePath: 'lib/images/pred.png',
+      imagePath: 'assets/images/pred.png',
       category: 'Chem',
       explanationCorrect: "Prednison wordt beschouwd als een chemisch (synthetisch) geneesmiddel omdat het een kunstmatige variant is van het lichaamseigen bijnierschorshormoon cortisol.",
       explanationWrongBio: "Hoewel het een hormoon nabootst, is het via chemische weg in een lab gemaakt, niet door levende cellen.",
@@ -92,7 +95,7 @@ class _HomePageState extends State<HomePage> {
     Medicine(
       name: "Diclofenac",
       description: "Een pil of gel tegen gewrichtspijn of een dikke enkel. Dit middel is bedacht om heel gericht een ontstekingseiwit (enzym) te blokkeren.",
-      imagePath: 'lib/images/diclo.png',
+      imagePath: 'assets/images/diclo.png',
       category: 'Chem',
       explanationCorrect: "Diclofenac wordt beschouwd als een chemisch geneesmiddel (synthetisch) omdat het een stof is die volledig in een laboratorium is ontwikkeld en geproduceerd via chemische synthese.",
       explanationWrongBio: "Dit middel wordt chemisch geproduceerd, er komen geen levende cellen aan te pas bij de productie.",
@@ -102,7 +105,7 @@ class _HomePageState extends State<HomePage> {
     Medicine(
       name: "Kurkuma pillen",
       description: "Een extract uit een plant tegen stijve spieren. De werking is niet wetenschappelijk bewezen.",
-      imagePath: 'lib/images/kurkuma.png',
+      imagePath: 'assets/images/kurkuma.png',
       category: 'Alt',
       explanationCorrect: "Kurkuma (geelwortel) wordt vaak als alternatief geneesmiddel gezien. Het wordt in de kruidengeneeskunde gebruikt als een natuurlijk alternatief of aanvulling.",
       explanationWrongBio: "Kurkuma komt direct uit de natuur en wordt niet via biotechnologie in een lab geproduceerd.",
@@ -111,12 +114,93 @@ class _HomePageState extends State<HomePage> {
     ),
   ];
 
+  final List<Medicine> _mediumMedicines = [
+    Medicine(
+      name: "Methotrexaat",
+      description: "Dit medicijn remt de snelle celdeling en onderdrukt de afweer. Het wordt vaak gebruikt bij ernstige reuma of darmontstekingen.",
+      imagePath: 'assets/images/img_5.png',
+      category: 'Chem',
+      explanationCorrect: "Helemaal goed! Methotrexaat is inderdaad een chemisch (synthetisch) geneesmiddel.",
+      explanationWrongBio: "Hoewel het heel gericht werkt, is het een klein molecuul dat chemisch wordt gemaakt, niet door levende cellen.",
+      explanationWrongChem: "Correct!",
+      explanationWrongAlt: "Dit is een krachtig geregistreerd medicijn with een wetenschappelijk bewezen werking.",
+    ),
+    Medicine(
+      name: "Arnica zalf",
+      description: "Een zalf op basis van een bergplant die zou helpen bij blauwe plekken en spierpijn. De werking is niet officieel bewezen.",
+      imagePath: 'assets/images/img_6.png',
+      category: 'Alt',
+      explanationCorrect: "Arnica is een bekend voorbeeld van een homeopathisch of kruidenmiddel. Omdat de werking niet volgens de officiële regels is aangetoond, is het een alternatief middel.",
+      explanationWrongBio: "Dit is een direct extract van een plant, er komt geen ingewikkelde biotechnologie aan te pas.",
+      explanationWrongChem: "Dit middel is niet in een fabriek ontworpen als nieuw molecuul, maar komt rechtstreeks uit de natuur.",
+      explanationWrongAlt: "Correct!",
+    ),
+    Medicine(
+      name: "Celecoxib",
+      description: "Een moderne pijnstiller die heel gericht één specifiek enzym blokkeert om pijn en zwelling te verminderen zonder de maag te veel te belasten.",
+      imagePath: 'assets/images/img_7.png',
+      category: 'Chem',
+      explanationCorrect: "Helemaal goed! Celecoxib is een 'small molecule' die volledig chemisch is ontworpen om heel precies te passen op een enzym.",
+      explanationWrongBio: "Hoewel het heel specifiek werkt, is het een chemische stof en geen product van levende cellen.",
+      explanationWrongChem: "Correct!",
+      explanationWrongAlt: "Dit is een officieel geregistreerd medicijn dat uitgebreid is getest in laboratoria.",
+    ),
+    Medicine(
+      name: "Gember capsules",
+      description: "Concentraat van gemberwortel dat wordt gebruikt tegen misselijkheid en gewrichtspijn. Het wordt gezien als een natuurlijk supplement.",
+      imagePath: 'assets/images/img_8.png',
+      category: 'Alt',
+      explanationCorrect: "Gember is een natuurproduct. In de vorm van supplementen valt het onder de alternatieve middelen omdat de medische werking niet officieel is vastgesteld.",
+      explanationWrongBio: "Dit is simpelweg een plantenextract, geen complex eiwit uit een lab.",
+      explanationWrongChem: "Dit is een onbewerkt natuurproduct, geen synthetisch medicijn.",
+      explanationWrongAlt: "Correct!",
+    ),
+    Medicine(
+      name: "Sulfasalazine",
+      description: "Een klassiek medicijn dat al lang wordt gebruikt bij darmontstekingen. Het is een combinatie van twee chemische stoffen die in de darm vrijkomen.",
+      imagePath: 'assets/images/img_9.png',
+      category: 'Chem',
+      explanationCorrect: "Sulfasalazine is een traditioneel chemisch medicijn, opgebouwd uit synthetische moleculen.",
+      explanationWrongBio: "Dit is een relatief eenvoudig molecuul dat chemisch wordt gemaakt, niet via biotechnologie.",
+      explanationWrongChem: "Correct!",
+      explanationWrongAlt: "Dit is een officieel geregistreerd medicijn with een bewezen werking bij chronische ziektes.",
+    ),
+    Medicine(
+      name: "Etanercept",
+      description: "Dit medicijn tegen rugontstekingen is zo gevoelig dat de moleculen hun vorm verliezen en onbruikbaar worden als ze niet ijskoud worden bewaard.",
+      imagePath: 'assets/images/img_10.png',
+      category: 'Bio',
+      explanationCorrect: "Dit is een fusie-eiwit. Eiwitten hebben een zeer specifieke 3D-bouw die cruciaal is voor hun werking; bij warmte gaan ze denatureren (kapot). Alleen levende cellen kunnen zulke ingewikkelde vormen 'vouwen'.",
+      explanationWrongBio: "Correct!",
+      explanationWrongChem: "Dit middel is niet door levende cellen gemaakt en is ook geen onbewezen natuurproduct. Het is in een laboratorium ontworpen en de werking is wetenschappelijk aangetoond.",
+      explanationWrongAlt: "Jammer! Hoewel het uit de natuur komt, is het geen officieel geregistreerd medicijn. Er is geen hard wetenschappelijk bewijs dat dit middel de ziekte echt geneest of remt.",
+    ),
+    Medicine(
+      name: "Rituximab",
+      description: "Dit medicijn valt heel specifiek de B-cellen van je afweersysteem aan om de ziekte te stoppen. Het wordt geproduceerd with biotechnologie.",
+      imagePath: 'assets/images/img_11.png',
+      category: 'Bio',
+      explanationCorrect: "Rituximab is een monoklonaal antilichaam. Dit zijn complexe biologische medicijnen die heel gericht bepaalde cellen in het lichaam kunnen uitschakelen.",
+      explanationWrongBio: "Correct!",
+      explanationWrongChem: "Dit is een antilichaam (een eiwit), wat altijd een biologisch medicijn is. Een chemische fabriek kan dit niet maken.",
+      explanationWrongAlt: "Dit is een zwaar medicijn dat in het ziekenhuis wordt gegeven, geen onschuldig natuurmiddel.",
+    ),
+  ];
+
   @override
   void initState() {
     super.initState();
-    medicines.shuffle(); // Randomize de volgorde van de medicijnen
     _leaderboardService = widget.leaderboardService ?? LeaderboardService();
     _roomService = widget.roomService ?? RoomService();
+    
+    // Selecteer medicijnen op basis van moeilijkheidsgraad
+    if (widget.difficulty == "Gemiddeld") {
+      medicines = List.from(_mediumMedicines);
+    } else {
+      medicines = List.from(_easyMedicines);
+    }
+    
+    medicines.shuffle();
     currentMedicine = medicines[currentMedicineIndex];
     stopwatch.start();
   }
@@ -189,7 +273,7 @@ class _HomePageState extends State<HomePage> {
         centerTitle: true,
         automaticallyImplyLeading: false,
         title: Image.asset(
-          'lib/images/img_1.png',
+          'assets/images/img_1.png',
           height: 40,
         ),
         actions: [
@@ -247,13 +331,10 @@ class _HomePageState extends State<HomePage> {
                               data: currentMedicine.name,
                               feedback: Material(
                                 color: Colors.transparent,
-                                child: Image.asset(currentMedicine.imagePath, height: 120),
+                                child: _buildMedicineImage(opacity: 1.0),
                               ),
-                              childWhenDragging: Opacity(
-                                opacity: 0.3,
-                                child: Image.asset(currentMedicine.imagePath, height: 120),
-                              ),
-                              child: Image.asset(currentMedicine.imagePath, height: 120),
+                              childWhenDragging: _buildMedicineImage(opacity: 0.3),
+                              child: _buildMedicineImage(opacity: 1.0),
                             ),
                             const SizedBox(height: 20),
                             _buildInfoCard(),
@@ -279,6 +360,20 @@ class _HomePageState extends State<HomePage> {
 
           // Pause Menu Overlay
           if (isPaused) _buildPauseMenu(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMedicineImage({double opacity = 1.0}) {
+    return Opacity(
+      opacity: opacity,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          if (currentMedicine.framePath != null)
+            Image.asset(currentMedicine.framePath!, height: 120),
+          Image.asset(currentMedicine.imagePath, height: 120),
         ],
       ),
     );

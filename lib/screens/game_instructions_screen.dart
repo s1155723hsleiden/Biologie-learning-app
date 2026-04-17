@@ -32,7 +32,7 @@ class GameInstructionsScreen extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
         ),
         title: Image.asset(
-          'lib/images/img_1.png',
+          'assets/images/img_1.png',
           height: 40,
         ),
       ),
@@ -53,7 +53,7 @@ class GameInstructionsScreen extends StatelessWidget {
                 ),
                 Center(
                   child: Image.asset(
-                    'lib/images/pill.png',
+                    'assets/images/pill.png',
                     height: 110,
                   ),
                 ),

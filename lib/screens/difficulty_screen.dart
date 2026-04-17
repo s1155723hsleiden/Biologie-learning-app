@@ -52,7 +52,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
               "- Vaak gebaseerd op natuurlijke producten of traditionele kennis\n"
               "- Effect is niet altijd wetenschappelijk bewezen\n"
               "- Werken vaak vooral symptomatisch (klachten verlichten)",
-          "image": "lib/images/pill.png",
+          "image": "assets/images/pill.png",
         };
       case 2:
         return {
@@ -61,7 +61,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
           "description":
           "Ontdek hoe een medicijn zich door het lichaam ontwikkelt!",
           "explanation": "Hier komt uitleg voor game 2...",
-          "image": "lib/images/pill.png",
+          "image": "assets/images/pill.png",
         };
       case 3:
         return {
@@ -70,7 +70,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
           "description":
           "Volg de route die een medicijn aflegt door het lichaam!",
           "explanation": "Hier komt uitleg voor game 3...",
-          "image": "lib/images/pill.png",
+          "image": "assets/images/pill.png",
         };
       default:
         return {
@@ -78,7 +78,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
           "subtitle": "",
           "description": "",
           "explanation": "Hier komt uitleg voor game 2...",
-          "image": "lib/images/pill.png",
+          "image": "assets/images/pill.png",
         };
     }
   }
@@ -97,7 +97,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Image.asset(
-          'lib/images/img_1.png',
+          'assets/images/img_1.png',
           height: 40,
           fit: BoxFit.contain,
         ),
@@ -196,9 +196,9 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _levelButton(1, 'lib/images/img_2.png'),
+                _levelButton(1, 'assets/images/img_2.png'),
                 const SizedBox(width: 20),
-                _levelButton(2, 'lib/images/img_3.png'),
+                _levelButton(2, 'assets/images/img_3.png'),
               ],
             ),
 
