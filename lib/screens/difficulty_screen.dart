@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../const.dart';
 import 'game_instructions_screen.dart';
+import 'minigame3_screen.dart';
 
 class DifficultyScreen extends StatefulWidget {
   final int gameId;
@@ -18,10 +19,12 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => GameInstructionsScreen(
-          difficulty: selectedLevel == 1 ? "Makkelijk" : "Gemiddeld",
-          gameId: widget.gameId,
-        ),
+        builder: (_) => widget.gameId == 3
+            ? Minigame3Screen(difficulty: selectedLevel == 1 ? "Makkelijk" : "Gemiddeld")
+            : GameInstructionsScreen(
+                difficulty: selectedLevel == 1 ? "Makkelijk" : "Gemiddeld",
+                gameId: widget.gameId,
+              ),
       ),
     );
   }
@@ -67,7 +70,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
           "subtitle": "Volg het pad",
           "description":
           "Volg de route die een medicijn aflegt door het lichaam!",
-          "explanation": "Hier komt uitleg voor game 3...",
+          "explanation": "In deze game volg je de weg van een medicijn door de spijsvertering.",
           "image": "lib/images/pill.png",
         };
       default:
@@ -75,7 +78,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
           "title": "Onbekende game",
           "subtitle": "",
           "description": "",
-          "explanation": "Hier komt uitleg voor game 2...",
+          "explanation": "Geen uitleg beschikbaar.",
           "image": "lib/images/pill.png",
         };
     }
@@ -116,7 +119,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
               ),
             ),
 
-            // 🔥 MAIN CARD (NU DYNAMISCH)
+            // 🔥 MAIN CARD
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 25),
               decoration: BoxDecoration(
@@ -174,7 +177,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
                         const SizedBox(height: 20),
 
                         Text(
-                          gameData["explanation"]!,
+                          gameData["explanation"] ?? "",
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: Colors.white70,
