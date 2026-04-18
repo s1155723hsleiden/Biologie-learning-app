@@ -48,6 +48,7 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
   late List<DevelopmentStep> currentSteps;
   
   bool isFinished = false;
+  bool isPaused = false;
   int score = 0;
   Stopwatch stopwatch = Stopwatch();
 
@@ -111,7 +112,7 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
           ],
         ),
         DevelopmentQuestion(
-          header1: "Welke stappen gebeuren er tijdens de vierde fase:",
+          header1: "Welke stappen gebeuren er tijdens de viererde fase:",
           header2: "(Pre) klinisch onderzoek?",
           steps: [
             DevelopmentStep(
@@ -212,6 +213,17 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
     }
   }
 
+  void _togglePause() {
+    setState(() {
+      isPaused = !isPaused;
+      if (isPaused) {
+        stopwatch.stop();
+      } else {
+        stopwatch.start();
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     if (isFinished) return _buildFinishScreen();
@@ -230,134 +242,199 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
           icon: const Icon(Icons.arrow_back_ios, color: textColor),
           onPressed: () => Navigator.pop(context),
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.pause, size: 30, color: textColor),
+            onPressed: _togglePause,
+          ),
+          const SizedBox(width: 10),
+        ],
       ),
-      body: Column(
+      body: Stack(
         children: [
-          // Notebook Header
-          Container(
-            width: double.infinity,
-            decoration: BoxDecoration(color: Colors.grey[200]),
-            child: Stack(
-              children: [
-                Column(
+          Column(
+            children: [
+              // Notebook Header
+              Container(
+                width: double.infinity,
+                decoration: BoxDecoration(color: Colors.grey[200]),
+                child: Stack(
                   children: [
-                    _buildNotebookLine(currentQuestion.header1),
-                    _buildNotebookLine(currentQuestion.header2),
-                    const SizedBox(height: 10),
-                  ],
-                ),
-                Positioned(
-                  left: 40,
-                  top: 0,
-                  bottom: 0,
-                  child: Container(width: 2, color: accentColor.withOpacity(0.5)),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            height: 20,
-            width: double.infinity,
-            color: Colors.grey[200],
-            child: CustomPaint(painter: ZigZagPainter(color: backgroundColor)),
-          ),
-
-          if (widget.difficulty == "Gemiddeld")
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: Text(
-                "Ronde ${currentQuestionIndex + 1} van ${questions.length}",
-                style: const TextStyle(fontWeight: FontWeight.bold, color: primaryColor),
-              ),
-            ),
-
-          Expanded(
-            child: ReorderableListView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-              onReorder: (oldIndex, newIndex) {
-                setState(() {
-                  if (newIndex > oldIndex) newIndex -= 1;
-                  final step = currentSteps.removeAt(oldIndex);
-                  currentSteps.insert(newIndex, step);
-                });
-              },
-              children: [
-                for (int i = 0; i < currentSteps.length; i++)
-                  Padding(
-                    key: ValueKey(currentSteps[i].title),
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
+                    Column(
                       children: [
-                        Container(
-                          width: 35,
-                          height: 35,
-                          decoration: BoxDecoration(
-                            border: Border.all(color: primaryColor, width: 2),
-                            borderRadius: BorderRadius.circular(5),
-                          ),
-                          child: Center(
-                            child: Text(
-                              "${i + 1}",
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: primaryColor,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              border: Border.all(color: primaryColor, width: 2),
-                              borderRadius: BorderRadius.circular(10),
-                              color: Colors.white,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.05),
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Text(
-                              currentSteps[i].title,
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                                color: headingColor,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        ),
+                        _buildNotebookLine(currentQuestion.header1),
+                        _buildNotebookLine(currentQuestion.header2),
+                        const SizedBox(height: 10),
                       ],
                     ),
-                  ),
-              ],
-            ),
-          ),
+                    Positioned(
+                      left: 40,
+                      top: 0,
+                      bottom: 0,
+                      child: Container(width: 2, color: accentColor.withOpacity(0.5)),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                height: 20,
+                width: double.infinity,
+                color: Colors.grey[200],
+                child: CustomPaint(painter: ZigZagPainter(color: backgroundColor)),
+              ),
 
-          Padding(
-            padding: const EdgeInsets.all(20.0),
-            child: ElevatedButton(
-              onPressed: _checkOrder,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: primaryColor,
-                minimumSize: const Size(double.infinity, 55),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-                elevation: 3,
+              if (widget.difficulty == "Gemiddeld")
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Text(
+                    "Ronde ${currentQuestionIndex + 1} van ${questions.length}",
+                    style: const TextStyle(fontWeight: FontWeight.bold, color: primaryColor),
+                  ),
+                ),
+
+              Expanded(
+                child: ReorderableListView(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                  onReorder: (oldIndex, newIndex) {
+                    setState(() {
+                      if (newIndex > oldIndex) newIndex -= 1;
+                      final step = currentSteps.removeAt(oldIndex);
+                      currentSteps.insert(newIndex, step);
+                    });
+                  },
+                  children: [
+                    for (int i = 0; i < currentSteps.length; i++)
+                      Padding(
+                        key: ValueKey(currentSteps[i].title),
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Container(
+                              width: 35,
+                              height: 35,
+                              decoration: BoxDecoration(
+                                border: Border.all(color: primaryColor, width: 2),
+                                borderRadius: BorderRadius.circular(5),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  "${i + 1}",
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                    color: primaryColor,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  border: Border.all(color: primaryColor, width: 2),
+                                  borderRadius: BorderRadius.circular(10),
+                                  color: Colors.white,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.05),
+                                      blurRadius: 4,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: Text(
+                                  currentSteps[i].title,
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold,
+                                    color: headingColor,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
               ),
-              child: const Text(
-                "Controleer volgorde",
-                style: TextStyle(color: textColor, fontSize: 18, fontWeight: FontWeight.bold),
+
+              Padding(
+                padding: const EdgeInsets.all(20.0),
+                child: ElevatedButton(
+                  onPressed: _checkOrder,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: primaryColor,
+                    minimumSize: const Size(double.infinity, 55),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                    elevation: 3,
+                  ),
+                  child: const Text(
+                    "Controleer volgorde",
+                    style: TextStyle(color: textColor, fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
+          
+          if (isPaused) _buildPauseMenu(),
         ],
+      ),
+    );
+  }
+
+  Widget _buildPauseMenu() {
+    return Container(
+      color: Colors.black.withOpacity(0.5),
+      child: Center(
+        child: Container(
+          width: 300,
+          padding: const EdgeInsets.all(30),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: contrastColor, width: 5),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                "Pauzemenu",
+                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: headingColor),
+              ),
+              const SizedBox(height: 30),
+              ElevatedButton(
+                onPressed: _togglePause,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primaryColor,
+                  minimumSize: const Size(double.infinity, 50),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                ),
+                child: const Text(
+                  "Ga verder",
+                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+              ),
+              const SizedBox(height: 15),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(context),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: contrastColor,
+                  minimumSize: const Size(double.infinity, 50),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                ),
+                child: const Text(
+                  "Terug naar minigames",
+                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
