@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../const.dart';
+import '../../const.dart';
 import 'development_game_screen.dart';
 import 'development_explanation_screen.dart';
 
@@ -40,7 +40,7 @@ class _DevelopmentDifficultyScreenState extends State<DevelopmentDifficultyScree
           onPressed: () => Navigator.pop(context),
         ),
         title: Image.asset(
-          'assets/images/img_1.png',
+          'assets/images/header_logo.png',
           height: 40,
           fit: BoxFit.contain,
         ),
@@ -99,9 +99,9 @@ class _DevelopmentDifficultyScreenState extends State<DevelopmentDifficultyScree
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      _levelButton(1, 'assets/images/img_2.png'),
+                      _levelButton(1, 'assets/images/niveau1_voetjes.png'),
                       const SizedBox(width: 20),
-                      _levelButton(2, 'assets/images/img_3.png'),
+                      _levelButton(2, 'assets/images/niveau2_voetjes.png'),
                     ],
                   ),
 

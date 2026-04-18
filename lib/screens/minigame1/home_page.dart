@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../const.dart';
-import '../services/leaderboard_service.dart';
-import '../services/room_service.dart';
+import '../../const.dart';
+import '../../services/leaderboard_service.dart';
+import '../../services/room_service.dart';
 
 class Medicine {
   final String name;
@@ -65,7 +65,7 @@ class _HomePageState extends State<HomePage> {
     Medicine(
       name: "Ibuprofen",
       description: "Een pilletje uit de fabriek dat goed werkt tegen hoofdpijn of koorts. Je kan het makkelijk bij de drogist halen.",
-      imagePath: 'assets/images/img_4.png',
+      imagePath: 'assets/images/minigame1/ibuprofen.png',
       category: 'Chem',
       explanationCorrect: "Ibuprofen wordt beschouwd als een chemisch geneesmiddel omdat het een synthetische verbinding is, ontwikkeld in een laboratorium, en geen natuurlijk product dat direct uit een plant of dier wordt gewonnen.",
       explanationWrongBio: "Omdat dit medicijn uit levende organismen of cellen komt (biotechnologie), hoort het bij biologisch. Een gewone chemische fabriek kan dit complexe eiwit niet zomaar namaken.",
@@ -75,7 +75,7 @@ class _HomePageState extends State<HomePage> {
     Medicine(
       name: "Ontstekingseiwit-remmers",
       description: "Een eiwit dat in een lab is gemaakt om ernstige reuma te remmen. Het moet via een infuus of prik.",
-      imagePath: 'assets/images/or.png',
+      imagePath: 'assets/images/minigame1/or.png',
       category: 'Bio',
       explanationCorrect: "Een ontstekingseiwit-remmer wordt een biologisch geneesmiddel (of 'biological') genoemd omdat het niet chemisch geproduceerd is, maar gemaakt wordt met behulp van levende cellen of organismen.",
       explanationWrongBio: "Omdat dit medicijn uit levende organismen of cellen komt (biotechnologie), hoort het bij biologisch.",
@@ -85,7 +85,7 @@ class _HomePageState extends State<HomePage> {
     Medicine(
       name: "Prednison",
       description: "Een krachtig geneesmiddel dat je hele afweersysteem onderdrukt om een zware aanval van darmontsteking snel te stoppen.",
-      imagePath: 'assets/images/pred.png',
+      imagePath: 'assets/images/minigame1/pred.png',
       category: 'Chem',
       explanationCorrect: "Prednison wordt beschouwd als een chemisch (synthetisch) geneesmiddel omdat het een kunstmatige variant is van het lichaamseigen bijnierschorshormoon cortisol.",
       explanationWrongBio: "Hoewel het een hormoon nabootst, is het via chemische weg in een lab gemaakt, niet door levende cellen.",
@@ -95,7 +95,7 @@ class _HomePageState extends State<HomePage> {
     Medicine(
       name: "Diclofenac",
       description: "Een pil of gel tegen gewrichtspijn of een dikke enkel. Dit middel is bedacht om heel gericht een ontstekingseiwit (enzym) te blokkeren.",
-      imagePath: 'assets/images/diclo.png',
+      imagePath: 'assets/images/minigame1/diclo.png',
       category: 'Chem',
       explanationCorrect: "Diclofenac wordt beschouwd als een chemisch geneesmiddel (synthetisch) omdat het een stof is die volledig in een laboratorium is ontwikkeld en geproduceerd via chemische synthese.",
       explanationWrongBio: "Dit middel wordt chemisch geproduceerd, er komen geen levende cellen aan te pas bij de productie.",
@@ -105,7 +105,7 @@ class _HomePageState extends State<HomePage> {
     Medicine(
       name: "Kurkuma pillen",
       description: "Een extract uit een plant tegen stijve spieren. De werking is niet wetenschappelijk bewezen.",
-      imagePath: 'assets/images/kurkuma.png',
+      imagePath: 'assets/images/minigame1/kurkuma.png',
       category: 'Alt',
       explanationCorrect: "Kurkuma (geelwortel) wordt vaak als alternatief geneesmiddel gezien. Het wordt in de kruidengeneeskunde gebruikt als een natuurlijk alternatief of aanvulling.",
       explanationWrongBio: "Kurkuma komt direct uit de natuur en wordt niet via biotechnologie in een lab geproduceerd.",
@@ -118,17 +118,17 @@ class _HomePageState extends State<HomePage> {
     Medicine(
       name: "Methotrexaat",
       description: "Dit medicijn remt de snelle celdeling en onderdrukt de afweer. Het wordt vaak gebruikt bij ernstige reuma of darmontstekingen.",
-      imagePath: 'assets/images/img_5.png',
+      imagePath: 'assets/images/minigame1/methot.png',
       category: 'Chem',
       explanationCorrect: "Helemaal goed! Methotrexaat is inderdaad een chemisch (synthetisch) geneesmiddel.",
       explanationWrongBio: "Hoewel het heel gericht werkt, is het een klein molecuul dat chemisch wordt gemaakt, niet door levende cellen.",
       explanationWrongChem: "Correct!",
-      explanationWrongAlt: "Dit is een krachtig geregistreerd medicijn with een wetenschappelijk bewezen werking.",
+      explanationWrongAlt: "Dit is een krachtig geregistreerd medicijn met een wetenschappelijk bewezen werking.",
     ),
     Medicine(
       name: "Arnica zalf",
       description: "Een zalf op basis van een bergplant die zou helpen bij blauwe plekken en spierpijn. De werking is niet officieel bewezen.",
-      imagePath: 'assets/images/arnica.png',
+      imagePath: 'assets/images/minigame1/arnica.png',
       category: 'Alt',
       explanationCorrect: "Arnica is een bekend voorbeeld van een homeopathisch of kruidenmiddel. Omdat de werking niet volgens de officiële regels is aangetoond, is het een alternatief middel.",
       explanationWrongBio: "Dit is een direct extract van een plant, er komt geen ingewikkelde biotechnologie aan te pas.",
@@ -138,7 +138,7 @@ class _HomePageState extends State<HomePage> {
     Medicine(
       name: "Celecoxib",
       description: "Een moderne pijnstiller die heel gericht één specifiek enzym blokkeert om pijn en zwelling te verminderen zonder de maag te veel te belasten.",
-      imagePath: 'assets/images/img_7.png',
+      imagePath: 'assets/images/minigame1/celec.png',
       category: 'Chem',
       explanationCorrect: "Helemaal goed! Celecoxib is een 'small molecule' die volledig chemisch is ontworpen om heel precies te passen op een enzym.",
       explanationWrongBio: "Hoewel het heel specifiek werkt, is het een chemische stof en geen product van levende cellen.",
@@ -148,7 +148,7 @@ class _HomePageState extends State<HomePage> {
     Medicine(
       name: "Gember capsules",
       description: "Concentraat van gemberwortel dat wordt gebruikt tegen misselijkheid en gewrichtspijn. Het wordt gezien als een natuurlijk supplement.",
-      imagePath: 'assets/images/img_8.png',
+      imagePath: 'assets/images/minigame1/gember.png',
       category: 'Alt',
       explanationCorrect: "Gember is een natuurproduct. In de vorm van supplementen valt het onder de alternatieve middelen omdat de medische werking niet officieel is vastgesteld.",
       explanationWrongBio: "Dit is simpelweg een plantenextract, geen complex eiwit uit een lab.",
@@ -158,17 +158,17 @@ class _HomePageState extends State<HomePage> {
     Medicine(
       name: "Sulfasalazine",
       description: "Een klassiek medicijn dat al lang wordt gebruikt bij darmontstekingen. Het is een combinatie van twee chemische stoffen die in de darm vrijkomen.",
-      imagePath: 'assets/images/img_9.png',
+      imagePath: 'assets/images/minigame1/sulfas.png',
       category: 'Chem',
       explanationCorrect: "Sulfasalazine is een traditioneel chemisch medicijn, opgebouwd uit synthetische moleculen.",
       explanationWrongBio: "Dit is een relatief eenvoudig molecuul dat chemisch wordt gemaakt, niet via biotechnologie.",
       explanationWrongChem: "Correct!",
-      explanationWrongAlt: "Dit is een officieel geregistreerd medicijn with een bewezen werking bij chronische ziektes.",
+      explanationWrongAlt: "Dit is een officieel geregistreerd medicijn met een bewezen werking bij chronische ziektes.",
     ),
     Medicine(
       name: "Etanercept",
       description: "Dit medicijn tegen rugontstekingen is zo gevoelig dat de moleculen hun vorm verliezen en onbruikbaar worden als ze niet ijskoud worden bewaard.",
-      imagePath: 'assets/images/img_10.png',
+      imagePath: 'assets/images/minigame1/pill.png',
       category: 'Bio',
       explanationCorrect: "Dit is een fusie-eiwit. Eiwitten hebben een zeer specifieke 3D-bouw die cruciaal is voor hun werking; bij warmte gaan ze denatureren (kapot). Alleen levende cellen kunnen zulke ingewikkelde vormen 'vouwen'.",
       explanationWrongBio: "Correct!",
@@ -177,8 +177,8 @@ class _HomePageState extends State<HomePage> {
     ),
     Medicine(
       name: "Rituximab",
-      description: "Dit medicijn valt heel specifiek de B-cellen van je afweersysteem aan om de ziekte te stoppen. Het wordt geproduceerd with biotechnologie.",
-      imagePath: 'assets/images/img_11.png',
+      description: "Dit medicijn valt heel specifiek de B-cellen van je afweersysteem aan om de ziekte te stoppen. Het wordt geproduceerd met biotechnologie.",
+      imagePath: 'assets/images/minigame1/rituximab.png',
       category: 'Bio',
       explanationCorrect: "Rituximab is een monoklonaal antilichaam. Dit zijn complexe biologische medicijnen die heel gericht bepaalde cellen in het lichaam kunnen uitschakelen.",
       explanationWrongBio: "Correct!",
@@ -229,7 +229,7 @@ class _HomePageState extends State<HomePage> {
 
   void _saveProgress() async {
     if (score > 0) {
-      await _leaderboardService.saveHighScore(score);
+      await _leaderboardService.saveHighScore(score, game: "Medicijn Match");
       if (widget.roomId != null) {
         await _roomService.updateScore(widget.roomId!, score);
       }
@@ -273,7 +273,7 @@ class _HomePageState extends State<HomePage> {
         centerTitle: true,
         automaticallyImplyLeading: false,
         title: Image.asset(
-          'assets/images/img_1.png',
+          'assets/images/header_logo.png',
           height: 40,
         ),
         actions: [

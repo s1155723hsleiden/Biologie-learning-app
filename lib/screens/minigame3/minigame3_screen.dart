@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
-import '../const.dart';
-import '../services/leaderboard_service.dart';
-import '../services/room_service.dart';
+import '../../const.dart';
+import '../../services/leaderboard_service.dart';
+import '../../services/room_service.dart';
 import 'minigame3_question_screen.dart';
 
 class Minigame3Screen extends StatefulWidget {
@@ -320,7 +320,7 @@ class _Minigame3ScreenState extends State<Minigame3Screen> {
       elevation: 0,
       centerTitle: true,
       automaticallyImplyLeading: false,
-      title: Image.asset('assets/images/img_1.png', height: 40),
+      title: Image.asset('assets/images/header_logo.png', height: 40),
       actions: [
         IconButton(
           icon: const Icon(Icons.pause, size: 35, color: Colors.white),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../const.dart';
+import '../../const.dart';
 
 class DevelopmentExplanationScreen extends StatelessWidget {
   const DevelopmentExplanationScreen({super.key});

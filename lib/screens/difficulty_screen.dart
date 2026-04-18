@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../const.dart';
-import 'game_instructions_screen.dart';
-import 'minigame3_screen.dart';
+import 'minigame1/game_instructions_screen.dart';
+import 'minigame3/minigame3_screen.dart';
 
 class DifficultyScreen extends StatefulWidget {
   final int gameId;
@@ -33,7 +33,6 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
           difficulty:
           selectedLevel == 1 ? "Makkelijk" : "Gemiddeld",
           gameId: widget.gameId,
-          roomId: widget.roomId,
         ),
       ),
     );
@@ -51,7 +50,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
           "Biologische geneesmiddelen worden gemaakt met behulp van levende cellen.\n\n"
               "Chemische geneesmiddelen worden volledig in het lab gemaakt.\n\n"
               "Alternatieve middelen zijn vaak natuurlijk en minder onderzocht.",
-          "image": "assets/images/pill.png",
+          "image": "assets/images/minigame1/pill.png",
         };
       case 2:
         return {
@@ -60,7 +59,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
           "description":
           "Ontdek hoe een medicijn zich ontwikkelt!",
           "explanation": "Hier komt uitleg voor game 2...",
-          "image": "assets/images/pill.png",
+          "image": "assets/images/minigame1/pill.png",
         };
       case 3:
         return {
@@ -94,11 +93,11 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
         elevation: 0,
         leading: IconButton(
           icon:
-          const Icon(Icons.arrow_back_ios, color: Colors.white),
+          const Icon(Icons.arrow_back_ios, color: textColor),
           onPressed: () => Navigator.pop(context),
         ),
         title: Image.asset(
-          'assets/images/img_1.png',
+          'assets/images/header_logo.png',
           height: 40,
         ),
         centerTitle: true,
@@ -108,7 +107,6 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
           children: [
             const SizedBox(height: 20),
 
-            /// 🔥 MAIN CARD
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 25),
               decoration: BoxDecoration(
@@ -126,8 +124,9 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
                   Text(
                     gameData["title"]!,
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: textColor,
                       fontWeight: FontWeight.bold,
+                      fontSize: 16,
                     ),
                   ),
 
@@ -140,7 +139,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
                         Text(
                           gameData["subtitle"]!,
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: textColor,
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                           ),
@@ -149,14 +148,14 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
                         const SizedBox(height: 10),
                         Text(
                           gameData["description"]!,
-                          style: const TextStyle(color: Colors.white),
+                          style: const TextStyle(color: textColor, fontSize: 14),
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 10),
                         Text(
                           gameData["explanation"]!,
                           style: const TextStyle(
-                              color: Colors.white70),
+                              color: Colors.white70, fontSize: 14),
                           textAlign: TextAlign.center,
                         ),
                       ],
@@ -168,34 +167,36 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
 
             const SizedBox(height: 30),
 
-            /// LEVEL SELECTIE
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _levelButton(1, 'assets/images/img_2.png'),
+                _levelButton(1, 'assets/images/niveau1_voetjes.png'),
                 const SizedBox(width: 20),
-                _levelButton(2, 'assets/images/img_3.png'),
+                _levelButton(2, 'assets/images/niveau2_voetjes.png'),
               ],
             ),
 
             const SizedBox(height: 30),
 
-            /// START BUTTON
             Padding(
               padding:
               const EdgeInsets.symmetric(horizontal: 50),
               child: ElevatedButton(
                 onPressed: _startGame,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: secondaryColor,
+                  backgroundColor: primaryColor,
                   minimumSize:
                   const Size(double.infinity, 50),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
+                  ),
                 ),
                 child: const Text(
                   "Start Minigame",
                   style: TextStyle(
-                    color: Colors.white,
+                    color: textColor,
                     fontSize: 18,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
@@ -225,12 +226,24 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
               ? primaryColor
               : primaryColor.withOpacity(0.7),
           borderRadius: BorderRadius.circular(12),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.3),
+                    blurRadius: 5,
+                    offset: const Offset(0, 3),
+                  )
+                ]
+              : null,
         ),
         child: Row(
           children: [
             Text(
               "Level $level",
-              style: const TextStyle(color: Colors.white),
+              style: const TextStyle(
+                color: textColor,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(width: 8),
             Image.asset(imagePath, height: 25),

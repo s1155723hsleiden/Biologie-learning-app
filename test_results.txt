@@ -1,9 +1,3 @@
-
-┌─────────────────────────────────────────────────────────┐
-│ A new version of Flutter is available!                  │
-│                                                         │
-│ To update to the latest version, run "flutter upgrade". │
-└─────────────────────────────────────────────────────────┘
 Resolving dependencies...
 Downloading packages...
   _flutterfire_internals 1.3.68 (1.3.69 available)
@@ -27,73 +21,26 @@ Downloading packages...
 Got dependencies!
 18 packages have newer versions incompatible with dependency constraints.
 Try `flutter pub outdated` for more information.
-00:00 +0: loading /Users/omoladeahmed/StudioProjects/uxade_med1/test/services_test.dart
-00:00 +0: /Users/omoladeahmed/StudioProjects/uxade_med1/test/services_test.dart: RoomService Tests Genereert een room code van 6 karakters
-00:00 +1: /Users/omoladeahmed/StudioProjects/uxade_med1/test/minigame_test.dart: HomePage Widget Tests renders initial UI correctly
-00:00 +2: /Users/omoladeahmed/StudioProjects/uxade_med1/test/minigame_test.dart: HomePage Widget Tests renders initial UI correctly
-00:00 +3: /Users/omoladeahmed/StudioProjects/uxade_med1/test/minigame_test.dart: HomePage Widget Tests renders initial UI correctly
-00:00 +4: /Users/omoladeahmed/StudioProjects/uxade_med1/test/minigame_test.dart: HomePage Widget Tests renders initial UI correctly
-00:00 +5: /Users/omoladeahmed/StudioProjects/uxade_med1/test/minigame_test.dart: HomePage Widget Tests renders initial UI correctly
-00:00 +6: /Users/omoladeahmed/StudioProjects/uxade_med1/test/minigame_test.dart: HomePage Widget Tests renders initial UI correctly
-00:00 +7: /Users/omoladeahmed/StudioProjects/uxade_med1/test/minigame_test.dart: HomePage Widget Tests renders initial UI correctly
-00:00 +8: /Users/omoladeahmed/StudioProjects/uxade_med1/test/minigame_test.dart: HomePage Widget Tests renders initial UI correctly
-00:00 +9: /Users/omoladeahmed/StudioProjects/uxade_med1/test/minigame_test.dart: HomePage Widget Tests renders initial UI correctly
-00:00 +10: /Users/omoladeahmed/StudioProjects/uxade_med1/test/minigame_test.dart: HomePage Widget Tests renders initial UI correctly
-══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
-The following TestFailure was thrown running a test:
-Expected: exactly one matching candidate
-  Actual: _TextWidgetFinder:<Found 0 widgets with text "Ibuprofen": []>
-   Which: means none were found but one was expected
-
-When the exception was thrown, this was the stack:
-#4      main.<anonymous closure>.<anonymous closure> (file:///Users/omoladeahmed/StudioProjects/uxade_med1/test/minigame_test.dart:38:7)
-<asynchronous suspension>
-#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
-<asynchronous suspension>
-#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
-<asynchronous suspension>
-<asynchronous suspension>
-(elided one frame from package:stack_trace)
-
-This was caught by the test expectation on the following line:
-  file:///Users/omoladeahmed/StudioProjects/uxade_med1/test/minigame_test.dart line 38
-The test description was:
-  renders initial UI correctly
-════════════════════════════════════════════════════════════════════════════════════════════════════
-00:00 +10 -1: /Users/omoladeahmed/StudioProjects/uxade_med1/test/app_requirements_test.dart: UX & Accessibility Login error bij lege naam
-00:00 +10 -1: /Users/omoladeahmed/StudioProjects/uxade_med1/test/minigame_test.dart: HomePage Widget Tests renders initial UI correctly [E]
-  Test failed. See exception logs above.
-  The test description was: renders initial UI correctly
-  
-00:00 +11 -1: /Users/omoladeahmed/StudioProjects/uxade_med1/test/app_requirements_test.dart: UX & Accessibility Login error bij lege naam
-00:00 +12 -1: /Users/omoladeahmed/StudioProjects/uxade_med1/test/app_requirements_test.dart: UX & Accessibility Login error bij lege naam
-00:00 +13 -1: /Users/omoladeahmed/StudioProjects/uxade_med1/test/room_integration_test.dart: Room Integration & Flow Tests HomeScreen switcht naar Lobby als Room ID aanwezig is
-══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
-The following TestFailure was thrown running a test:
-Expected: exactly one matching candidate
-  Actual: _TextWidgetFinder:<Found 0 widgets with text "Room code: TEST66": []>
-   Which: means none were found but one was expected
-
-When the exception was thrown, this was the stack:
-#4      main.<anonymous closure>.<anonymous closure> (file:///Users/omoladeahmed/StudioProjects/uxade_med1/test/room_integration_test.dart:109:7)
-<asynchronous suspension>
-#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
-<asynchronous suspension>
-#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
-<asynchronous suspension>
-<asynchronous suspension>
-(elided one frame from package:stack_trace)
-
-This was caught by the test expectation on the following line:
-  file:///Users/omoladeahmed/StudioProjects/uxade_med1/test/room_integration_test.dart line 109
-The test description was:
-  HomeScreen switcht naar Lobby als Room ID aanwezig is
-════════════════════════════════════════════════════════════════════════════════════════════════════
-00:00 +13 -2: /Users/omoladeahmed/StudioProjects/uxade_med1/test/minigame_test.dart: HomePage Widget Tests saves highscore when a choice is made
-00:00 +13 -2: /Users/omoladeahmed/StudioProjects/uxade_med1/test/room_integration_test.dart: Room Integration & Flow Tests HomeScreen switcht naar Lobby als Room ID aanwezig is [E]
-  Test failed. See exception logs above.
-  The test description was: HomeScreen switcht naar Lobby als Room ID aanwezig is
-  
-00:00 +14 -2: /Users/omoladeahmed/StudioProjects/uxade_med1/test/minigame_test.dart: HomePage Widget Tests saves highscore when a choice is made
-00:00 +15 -2: /Users/omoladeahmed/StudioProjects/uxade_med1/test/minigame_test.dart: HomePage Widget Tests saves highscore when a choice is made
-00:00 +16 -2: Some tests failed.
+00:00 +0: loading /Users/omoladeahmed/StudioProjects/uxade_med1/test/leaderboard_service_test.dart
+00:00 +0: /Users/omoladeahmed/StudioProjects/uxade_med1/test/leaderboard_service_test.dart: LeaderboardService Tests saveHighScore maakt nieuw record aan voor nieuwe gebruiker
+00:00 +1: /Users/omoladeahmed/StudioProjects/uxade_med1/test/services_test.dart: RoomService Tests Genereert een room code van 6 karakters
+00:00 +2: /Users/omoladeahmed/StudioProjects/uxade_med1/test/services_test.dart: RoomService Tests Genereert een room code van 6 karakters
+00:00 +3: /Users/omoladeahmed/StudioProjects/uxade_med1/test/services_test.dart: RoomService Tests Genereert een room code van 6 karakters
+00:00 +4: /Users/omoladeahmed/StudioProjects/uxade_med1/test/services_test.dart: RoomService Tests Room joinen faalt als de room niet bestaat
+00:00 +5: /Users/omoladeahmed/StudioProjects/uxade_med1/test/services_test.dart: RoomService Tests Room joinen faalt als room verlopen is
+00:00 +6: /Users/omoladeahmed/StudioProjects/uxade_med1/test/services_test.dart: RoomService Tests Room join werkt als room geldig is
+00:00 +7: /Users/omoladeahmed/StudioProjects/uxade_med1/test/services_test.dart: LeaderboardService Tests Highscore wordt niet overschreven door lagere score
+00:00 +8: /Users/omoladeahmed/StudioProjects/uxade_med1/test/services_test.dart: LeaderboardService Tests Highscore wordt geüpdatet bij hogere score
+00:00 +9: /Users/omoladeahmed/StudioProjects/uxade_med1/test/widget_test.dart: App start zonder crash
+00:00 +10: /Users/omoladeahmed/StudioProjects/uxade_med1/test/widget_test.dart: App start zonder crash
+00:00 +11: /Users/omoladeahmed/StudioProjects/uxade_med1/test/widget_test.dart: App start zonder crash
+00:00 +12: /Users/omoladeahmed/StudioProjects/uxade_med1/test/widget_test.dart: App start zonder crash
+00:00 +13: /Users/omoladeahmed/StudioProjects/uxade_med1/test/minigame_test.dart: Minigame UI Tests Medicijn Match (Minigame 1) rendert correct
+00:00 +14: /Users/omoladeahmed/StudioProjects/uxade_med1/test/app_requirements_test.dart: UX & Accessibility Login error bij lege naam
+00:00 +15: /Users/omoladeahmed/StudioProjects/uxade_med1/test/app_requirements_test.dart: UX & Accessibility Login error bij lege naam
+00:00 +16: /Users/omoladeahmed/StudioProjects/uxade_med1/test/app_requirements_test.dart: UX & Accessibility Login error bij lege naam
+00:00 +17: /Users/omoladeahmed/StudioProjects/uxade_med1/test/app_requirements_test.dart: UX & Accessibility Login error bij lege naam
+00:00 +18: /Users/omoladeahmed/StudioProjects/uxade_med1/test/room_integration_test.dart: Room Integration & Flow Tests HomeScreen opent LobbyScreen bij hosten
+00:00 +19: /Users/omoladeahmed/StudioProjects/uxade_med1/test/room_integration_test.dart: Room Integration & Flow Tests HomeScreen opent LobbyScreen bij hosten
+00:01 +20: /Users/omoladeahmed/StudioProjects/uxade_med1/test/room_integration_test.dart: Room Integration & Flow Tests Start Game wijzigt status in Firestore
+00:01 +21: All tests passed!

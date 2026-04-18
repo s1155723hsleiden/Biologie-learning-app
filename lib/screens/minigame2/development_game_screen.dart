@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../const.dart';
-import '../services/leaderboard_service.dart';
-import '../services/room_service.dart';
+import '../../const.dart';
+import '../../services/leaderboard_service.dart';
+import '../../services/room_service.dart';
 
 class DevelopmentStep {
   final String title;
@@ -28,11 +28,15 @@ class DevelopmentQuestion {
 class DevelopmentGameScreen extends StatefulWidget {
   final String difficulty;
   final String? roomId;
+  final LeaderboardService? leaderboardService;
+  final RoomService? roomService;
 
   const DevelopmentGameScreen({
     super.key,
     required this.difficulty,
     this.roomId,
+    this.leaderboardService,
+    this.roomService,
   });
 
   @override
@@ -40,8 +44,8 @@ class DevelopmentGameScreen extends StatefulWidget {
 }
 
 class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
-  final LeaderboardService _leaderboardService = LeaderboardService();
-  final RoomService _roomService = RoomService();
+  late final LeaderboardService _leaderboardService;
+  late final RoomService _roomService;
 
   late List<DevelopmentQuestion> questions;
   int currentQuestionIndex = 0;
@@ -55,6 +59,8 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
   @override
   void initState() {
     super.initState();
+    _leaderboardService = widget.leaderboardService ?? LeaderboardService();
+    _roomService = widget.roomService ?? RoomService();
     _initializeGame();
   }
 
@@ -206,7 +212,7 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
 
   void _saveScore() async {
     if (score > 0) {
-      await _leaderboardService.saveHighScore(score);
+      await _leaderboardService.saveHighScore(score, game: "Ontwikkeling");
       if (widget.roomId != null) {
         await _roomService.updateScore(widget.roomId!, score);
       }
@@ -235,7 +241,7 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
       appBar: AppBar(
         backgroundColor: secondaryColor,
         elevation: 0,
-        title: Image.asset('assets/images/img_1.png', height: 40),
+        title: Image.asset('assets/images/header_logo.png', height: 40),
         centerTitle: true,
         automaticallyImplyLeading: false,
         leading: IconButton(
@@ -462,7 +468,7 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
       appBar: AppBar(
         backgroundColor: secondaryColor,
         elevation: 0,
-        title: Image.asset('assets/images/img_1.png', height: 40),
+        title: Image.asset('assets/images/header_logo.png', height: 40),
         centerTitle: true,
         automaticallyImplyLeading: false,
       ),
@@ -513,6 +519,8 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
                       builder: (_) => DevelopmentGameScreen(
                         difficulty: "Gemiddeld",
                         roomId: widget.roomId,
+                        leaderboardService: _leaderboardService,
+                        roomService: _roomService,
                       ),
                     ),
                   );

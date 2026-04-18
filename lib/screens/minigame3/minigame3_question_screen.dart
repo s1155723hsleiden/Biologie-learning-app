@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import 'dart:ui';
-import '../const.dart';
-import '../services/leaderboard_service.dart';
+import '../../const.dart';
+import '../../services/leaderboard_service.dart';
+import '../../services/room_service.dart';
 import 'minigame3_screen.dart';
 
 class QuestionData {
@@ -32,12 +33,14 @@ class Minigame3QuestionScreen extends StatefulWidget {
   final int initialQuestionIndex;
   final int currentScore;
   final String difficulty;
+  final String? roomId;
   
   const Minigame3QuestionScreen({
     super.key, 
     this.initialQuestionIndex = 0,
     this.currentScore = 0,
     this.difficulty = "Makkelijk",
+    this.roomId,
   });
 
   @override
@@ -54,6 +57,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
   final Stopwatch _stopwatch = Stopwatch();
   late List<QuestionData> _activeQuestions;
   final LeaderboardService _leaderboardService = LeaderboardService();
+  final RoomService _roomService = RoomService();
 
   @override
   void initState() {
@@ -98,7 +102,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
           text: "Dunne darm",
           isCorrect: true,
           feedbackTitle: "Correct!",
-          feedbackBody: "De dunne darm heeft een groot oppervlak en neemt het medicijn op in het bloed.",
+          feedbackBody: "De dunne darm heeft een groot oppervlak and neemt het medicijn op in het bloed.",
           feedbackSub: "Het medicijn stroomt het bloed in...",
         ),
         AnswerData(
@@ -169,7 +173,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
           text: "Bloed",
           isCorrect: true,
           feedbackTitle: "Correct!",
-          feedbackBody: "Het bloed stroomt door het hele lichaam en vervoert het medicijn naar verschillende organen en weefsels.",
+          feedbackBody: "Het bloed stroomt door het hele lichaam and vervoert het medicijn naar verschillende organen and weefsels.",
           feedbackSub: "Het medicijn beweegt door de bloedvaten...",
         ),
         AnswerData(
@@ -202,7 +206,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
           text: "Alleen maag",
           isCorrect: false,
           feedbackTitle: "Helaas...",
-          feedbackBody: "Het medicijn verlaat de maag na opname en gaat verder via het bloed.",
+          feedbackBody: "Het medicijn verlaat de maag na opname and gaat verder via het bloed.",
           feedbackSub: "Je zit nog in een eerdere fase...",
         ),
         AnswerData(
@@ -254,7 +258,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
           text: "Longen",
           isCorrect: false,
           feedbackTitle: "Helaas...",
-          feedbackBody: "Longen zorgen for zuurstofopname en CO2-afgifte, niet voor afbraak van medicijnen.",
+          feedbackBody: "Longen zorgen for zuurstofopname and CO2-afgifte, niet voor afbraak van medicijnen.",
           feedbackSub: "Je zit in de verkeerde fase...",
         ),
         AnswerData(
@@ -313,7 +317,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
           text: "Voorkomt ophoping in het lichaam",
           isCorrect: true,
           feedbackTitle: "Correct!",
-          feedbackBody: "Door afbraak wordt voorkomen dat het medicijn zich ophoopt en schadelijk wordt.",
+          feedbackBody: "Door afbraak wordt voorkomen dat het medicijn zich ophoopt and schadelijk wordt.",
           feedbackSub: "Het lichaam houdt controle...",
         ),
       ],
@@ -332,7 +336,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
           text: "Via urine",
           isCorrect: true,
           feedbackTitle: "Correct!",
-          feedbackBody: "De meeste medicijnen worden door de nieren uit het bloed gefilterd en verlaten het lichaam via de urine.",
+          feedbackBody: "De meeste medicijnen worden door the nieren uit het bloed gefilterd and verlaten het lichaam via the urine.",
           feedbackSub: "Het medicijn wordt uitgeplast...",
         ),
         AnswerData(
@@ -351,14 +355,14 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
           text: "Alleen via urine",
           isCorrect: false,
           feedbackTitle: "Helaas...",
-          feedbackBody: "Hoewel urine de belangrijkste weg is, zijn er ook andere manieren waarop restjes het lichaam verlaten.",
+          feedbackBody: "Er zijn meerdere antwoorden mogelijk. Je hebt namelijk meerdere manieren om medicatie uit te scheiden.",
           feedbackSub: "",
         ),
         AnswerData(
-          text: "Via urine, zweet en adem",
+          text: "Via urine, zweet and adem",
           isCorrect: true,
           feedbackTitle: "Correct!",
-          feedbackBody: "Medicijnen verlaten het lichaam voornamelijk via de urine, maar ook via zweet en zelfs de uitgeademde lucht.",
+          feedbackBody: "Medicijnen verlaten het lichaam voornamelijk via de urine, maar ook via zweet and zelfs de uitgeademde lucht.",
           feedbackSub: "Het medicijn is volledig uit het lichaam!",
         ),
         AnswerData(
@@ -384,10 +388,10 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
           feedbackSub: "",
         ),
         AnswerData(
-          text: "Omdat hier veel oppervlak en bloedvaten zijn",
+          text: "Omdat hier veel oppervlak and bloedvaten zijn",
           isCorrect: true,
           feedbackTitle: "Correct!",
-          feedbackBody: "De dunne darm heeft darmvlokken en een goede doorbloeding. Hierdoor kan het medicijn snel in het bloed worden opgenomen.",
+          feedbackBody: "De dunne darm heeft darmvlokken and een goede doorbloeding. Hierdoor kan het medicijn snel in het bloed worden opgenomen.",
           feedbackSub: "Het medicijn stroomt die bloedbaan in...",
         ),
         AnswerData(
@@ -406,8 +410,8 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
           text: "Anders kan het niet door de darmwand",
           isCorrect: true,
           feedbackTitle: "Correct!",
-          feedbackBody: "Alleen opgeloste stoffen kunnen door de darmwand diffunderen.",
-          feedbackSub: "Het medicijn lost op en kan verder...",
+          feedbackBody: "Alleen opgeloste stoffen kunnen door the darmwand diffunderen.",
+          feedbackSub: "Het medicijn lost op and kan verder...",
         ),
         AnswerData(
           text: "Anders kan het niet worden vervoerd",
@@ -432,7 +436,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
           text: "Omdat het direct in de bloedbaan komt",
           isCorrect: true,
           feedbackTitle: "Correct!",
-          feedbackBody: "Het medicijn hoeft niet eerst opgenomen te worden en kan meteen werken.",
+          feedbackBody: "Het medicijn hoeft niet eerst opgenomen te worden and kan meteen werken.",
           feedbackSub: "Het medicijn schiet direct door het lichaam...",
         ),
         AnswerData(
@@ -465,7 +469,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
           text: "Omdat het bloed door het lichaam stroomt",
           isCorrect: true,
           feedbackTitle: "Correct!",
-          feedbackBody: "Het bloed transporteert het medicijn naar organen en weefsels.",
+          feedbackBody: "Het bloed transporteert het medicijn naar organen and weefsels.",
           feedbackSub: "Het medicijn beweegt door de bloedvaten...",
         ),
         AnswerData(
@@ -514,7 +518,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
           feedbackSub: "",
         ),
         AnswerData(
-          text: "De eigenschappen van het medicijn en het lichaam",
+          text: "De eigenschappen van het medicijn and het lichaam",
           isCorrect: true,
           feedbackTitle: "Correct!",
           feedbackBody: "Dingen zoals oplosbaarheid bepalen waar het medicijn heen kan.",
@@ -540,7 +544,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
           feedbackSub: "",
         ),
         AnswerData(
-          text: "Het breekt het af en verandert het",
+          text: "Het breekt het af and verandert het",
           isCorrect: true,
           feedbackTitle: "Correct!",
           feedbackBody: "De lever gebruikt enzymen om het medicijn om te zetten.",
@@ -569,7 +573,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
           text: "Omdat dezelfde enzymen worden gebruikt",
           isCorrect: true,
           feedbackTitle: "Correct!",
-          feedbackBody: "Alcohol en medicijnen gebruiken dezelfde afbraaksystemen.",
+          feedbackBody: "Alcohol and medicijnen gebruiken dezelfde afbraaksystemen.",
           feedbackSub: "De verwerking verandert...",
         ),
         AnswerData(
@@ -621,7 +625,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
           text: "Het medicijn stapelt zich op",
           isCorrect: true,
           feedbackTitle: "Correct!",
-          feedbackBody: "Het medicijn blijft in het lichaam en kan schadelijk worden.",
+          feedbackBody: "Het medicijn blijft in het lichaam and kan schadelijk worden.",
           feedbackSub: "Het lichaam raakt uit balans...",
         ),
         AnswerData(
@@ -644,7 +648,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
           feedbackSub: "",
         ),
         AnswerData(
-          text: "Via meerdere routes zoals urine, zweet en adem",
+          text: "Via meerdere routes zoals urine, zweet and adem",
           isCorrect: true,
           feedbackTitle: "Correct!",
           feedbackBody: "Het lichaam kan stoffen op verschillende manieren kwijt.",
@@ -691,6 +695,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
                 difficulty: widget.difficulty,
                 showDistributie: true,
                 initialScore: _score,
+                roomId: widget.roomId,
               ),
             ),
           );
@@ -702,6 +707,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
                 difficulty: widget.difficulty,
                 showMetabolisme: true,
                 initialScore: _score,
+                roomId: widget.roomId,
               ),
             ),
           );
@@ -713,6 +719,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
                 difficulty: widget.difficulty,
                 showExcretie: true,
                 initialScore: _score,
+                roomId: widget.roomId,
               ),
             ),
           );
@@ -720,10 +727,19 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
           _currentQuestionIndex++;
         } else {
           _isFinished = true;
-          _leaderboardService.saveScore(_score);
+          _saveFinalScore();
         }
       }
     });
+  }
+
+  void _saveFinalScore() async {
+    if (_score > 0) {
+      await _leaderboardService.saveHighScore(_score, game: "Route");
+      if (widget.roomId != null) {
+        await _roomService.updateScore(widget.roomId!, _score);
+      }
+    }
   }
 
   @override
@@ -749,7 +765,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
             elevation: 0,
             centerTitle: true,
             automaticallyImplyLeading: false,
-            title: Image.asset('assets/images/img_1.png', height: 40),
+            title: Image.asset('assets/images/header_logo.png', height: 40),
             actions: [
               IconButton(
                 icon: const Icon(Icons.pause, size: 35, color: Colors.white),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../const.dart';
+import '../../const.dart';
 import 'home_page.dart';
 
 class GameInstructionsScreen extends StatelessWidget {
@@ -32,7 +32,7 @@ class GameInstructionsScreen extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
         ),
         title: Image.asset(
-          'assets/images/img_1.png',
+          'assets/images/header_logo.png',
           height: 40,
         ),
       ),
@@ -53,7 +53,7 @@ class GameInstructionsScreen extends StatelessWidget {
                 ),
                 Center(
                   child: Image.asset(
-                    'assets/images/pill.png',
+                    'assets/images/minigame1/pill.png',
                     height: 110,
                   ),
                 ),
@@ -71,7 +71,7 @@ class GameInstructionsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 15),
                 const Text(
-                  "Gebruik je biologische kennis over afweer en biotechnologie om elk middel naar de juiste categorie te swipen voordat de tijd op is!",
+                  "Gebruik je biologische kennis over afweer en biotechnologie om elk middel naar de juiste categorie te swipen!",
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 14,

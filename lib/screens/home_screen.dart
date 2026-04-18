@@ -41,6 +41,20 @@ class _HomeScreenState extends State<HomeScreen> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
+    if (_currentRoomId != null) {
+      return Scaffold(
+        backgroundColor: backgroundColor,
+        body: LobbyContent(
+          roomId: _currentRoomId!,
+          roomService: _roomService,
+          onLeave: () {
+            setState(() {
+              _currentRoomId = null;
+            });
+          },
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: backgroundColor,

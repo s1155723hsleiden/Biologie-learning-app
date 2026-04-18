@@ -20,7 +20,7 @@ class LeaderboardService {
     }
   }
 
-  Future<void> saveHighScore(int newScore) async {
+  Future<void> saveHighScore(int newScore, {String? game}) async {
     final user = _auth.currentUser;
     if (user == null) return;
 
@@ -30,23 +30,45 @@ class LeaderboardService {
       final doc = await docRef.get();
 
       if (doc.exists) {
-        final data = doc.data() as Map<String, dynamic>?;
-        final int currentScore = data?['score'] ?? 0;
-        // Alleen updaten als de nieuwe score HOGER is
-        if (newScore > currentScore) {
-          await docRef.update({
-            'score': newScore,
-            'timestamp': FieldValue.serverTimestamp(),
-          });
+        final data = doc.data();
+        final int currentTotalScore = data?['score'] ?? 0;
+        
+        Map<String, dynamic> updates = {};
+        
+        // Update globale score als de nieuwe score HOGER is
+        if (newScore > currentTotalScore) {
+          updates['score'] = newScore;
+          updates['timestamp'] = FieldValue.serverTimestamp();
+        }
+
+        // Update per-game score
+        if (game != null && game != 'Algemeen') {
+          final Map<String, dynamic> gameScores = Map<String, dynamic>.from(data?['scores'] ?? {});
+          final int currentGameScore = gameScores[game] ?? 0;
+          
+          if (newScore > currentGameScore) {
+            updates['scores.$game'] = newScore;
+          }
+        }
+
+        if (updates.isNotEmpty) {
+          await docRef.update(updates);
         }
       } else {
         // Gebruiker bestaat nog niet, maak nieuw record aan
-        await docRef.set({
+        Map<String, dynamic> initialData = {
           'username': user.displayName ?? "Anoniem",
           'score': newScore,
           'uid': user.uid,
           'timestamp': FieldValue.serverTimestamp(),
-        });
+          'scores': {},
+        };
+        
+        if (game != null && game != 'Algemeen') {
+          initialData['scores'] = {game: newScore};
+        }
+        
+        await docRef.set(initialData);
       }
     } catch (e, stack) {
       try {
@@ -56,13 +78,21 @@ class LeaderboardService {
     }
   }
 
-  Future<void> saveScore(int score) async => saveHighScore(score);
+  Future<void> saveScore(int score, {String? game}) async => saveHighScore(score, game: game);
 
-  Stream<QuerySnapshot> getTopScores() {
-    return _db
-        .collection('leaderboard')
-        .orderBy('score', descending: true)
-        .limit(10)
-        .snapshots();
+  Stream<QuerySnapshot> getTopScores({String? game}) {
+    if (game == null || game == 'Algemeen') {
+      return _db
+          .collection('leaderboard')
+          .orderBy('score', descending: true)
+          .limit(10)
+          .snapshots();
+    } else {
+      return _db
+          .collection('leaderboard')
+          .orderBy('scores.$game', descending: true)
+          .limit(10)
+          .snapshots();
+    }
   }
 }
