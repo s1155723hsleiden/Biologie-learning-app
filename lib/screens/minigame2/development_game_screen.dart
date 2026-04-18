@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../const.dart';
-import '../services/leaderboard_service.dart';
-import '../services/room_service.dart';
+import '../../const.dart';
+import '../../services/leaderboard_service.dart';
+import '../../services/room_service.dart';
 
 class DevelopmentStep {
   final String title;
@@ -235,7 +235,7 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
       appBar: AppBar(
         backgroundColor: secondaryColor,
         elevation: 0,
-        title: Image.asset('assets/images/img_1.png', height: 40),
+        title: Image.asset('assets/images/header_logo.png', height: 40),
         centerTitle: true,
         automaticallyImplyLeading: false,
         leading: IconButton(
@@ -462,7 +462,7 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
       appBar: AppBar(
         backgroundColor: secondaryColor,
         elevation: 0,
-        title: Image.asset('assets/images/img_1.png', height: 40),
+        title: Image.asset('assets/images/header_logo.png', height: 40),
         centerTitle: true,
         automaticallyImplyLeading: false,
       ),

@@ -59,7 +59,7 @@ class MainLayoutState extends State<MainLayout> {
         centerTitle: true,
         automaticallyImplyLeading: false,
         title: Image.asset(
-          'assets/images/img_1.png',
+          'assets/images/header_logo.png',
           height: 40,
           fit: BoxFit.contain,
         ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../const.dart';
 import 'difficulty_screen.dart';
-import 'development_difficulty_screen.dart';
+import 'minigame2/development_difficulty_screen.dart';
 
 class GameMenuScreen extends StatelessWidget {
   const GameMenuScreen({super.key});
@@ -25,7 +25,7 @@ class GameMenuScreen extends StatelessWidget {
           _gameCard(
             context,
             "Verschil tussen chemische, biologische en alternatieve geneesmiddelen",
-            "assets/images/Adobe Express - file.png",
+            "assets/images/ld_1.png",
             1,
           ),
 

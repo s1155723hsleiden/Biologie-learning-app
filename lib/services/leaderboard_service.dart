@@ -30,7 +30,7 @@ class LeaderboardService {
       final doc = await docRef.get();
 
       if (doc.exists) {
-        final data = doc.data() as Map<String, dynamic>?;
+        final data = doc.data();
         final int currentTotalScore = data?['score'] ?? 0;
         
         Map<String, dynamic> updates = {};

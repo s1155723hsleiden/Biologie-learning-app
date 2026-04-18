@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'home_page.dart';
+import 'minigame1/home_page.dart';
 
 class GameScreen extends StatelessWidget {
   final String difficulty;

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../const.dart';
+import '../../const.dart';
 import 'home_page.dart';
 
 class GameInstructionsScreen extends StatelessWidget {
@@ -32,7 +32,7 @@ class GameInstructionsScreen extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
         ),
         title: Image.asset(
-          'assets/images/img_1.png',
+          'assets/images/header_logo.png',
           height: 40,
         ),
       ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../const.dart';
-import 'game_instructions_screen.dart';
-import 'minigame3_screen.dart';
+import 'minigame1/game_instructions_screen.dart';
+import 'minigame3/minigame3_screen.dart';
 
 class DifficultyScreen extends StatefulWidget {
   final int gameId;
@@ -97,7 +97,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Image.asset(
-          'assets/images/img_1.png',
+          'assets/images/header_logo.png',
           height: 40,
         ),
         centerTitle: true,
@@ -172,9 +172,9 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _levelButton(1, 'assets/images/img_2.png'),
+                _levelButton(1, 'assets/images/niveau1_voetjes.png'),
                 const SizedBox(width: 20),
-                _levelButton(2, 'assets/images/img_3.png'),
+                _levelButton(2, 'assets/images/niveau2_voetjes.png'),
               ],
             ),
 
