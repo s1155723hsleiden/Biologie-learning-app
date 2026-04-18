@@ -55,7 +55,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: ChoiceChip(
-                          label: const Center(child: Text("Mijn Room")),
+                          label: const Center(child: Text("My Room")),
                           selected: !_isGlobal,
                           onSelected: (selected) {
                             setState(() => _isGlobal = false);
@@ -336,7 +336,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         CircleAvatar(
           radius: 20,
           backgroundColor: Colors.transparent,
-          backgroundImage: AssetImage('assets/images/profile$photoId.png'),
+          backgroundImage: AssetImage('assets/images/profiel/profile$photoId.png'),
         ),
         SizedBox(
           width: 70,
@@ -399,7 +399,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             child: CircleAvatar(
               radius: 22,
               backgroundColor: Colors.transparent,
-              backgroundImage: AssetImage('assets/images/profile$photoId.png'),
+              backgroundImage: AssetImage('assets/images/profiel/profile$photoId.png'),
             ),
           ),
           const SizedBox(width: 15),

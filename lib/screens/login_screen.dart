@@ -92,7 +92,13 @@ class _LoginScreenState extends State<LoginScreen> {
             const Text("Welkom bij StudieSTAP", style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
             const SizedBox(height: 10),
             const Text("Voer een gebruikersnaam in om te beginnen"),
-            const SizedBox(height: 30),
+            const SizedBox(height: 10),
+            const Text(
+              "Let op: Gebruik een bijnaam, niet je echte naam.",
+              style: TextStyle(fontSize: 12, color: Colors.red,),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
             TextField(
               controller: _usernameController,
               decoration: InputDecoration(

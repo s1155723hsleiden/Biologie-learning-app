@@ -53,7 +53,7 @@ class GameInstructionsScreen extends StatelessWidget {
                 ),
                 Center(
                   child: Image.asset(
-                    'assets/images/pill.png',
+                    'assets/images/minigame1/pill.png',
                     height: 110,
                   ),
                 ),
@@ -71,7 +71,7 @@ class GameInstructionsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 15),
                 const Text(
-                  "Gebruik je biologische kennis over afweer en biotechnologie om elk middel naar de juiste categorie te swipen voordat de tijd op is!",
+                  "Gebruik je biologische kennis over afweer en biotechnologie om elk middel naar de juiste categorie te swipen!",
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 14,

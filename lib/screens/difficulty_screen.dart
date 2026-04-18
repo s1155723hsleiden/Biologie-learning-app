@@ -50,7 +50,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
           "Biologische geneesmiddelen worden gemaakt met behulp van levende cellen.\n\n"
               "Chemische geneesmiddelen worden volledig in het lab gemaakt.\n\n"
               "Alternatieve middelen zijn vaak natuurlijk en minder onderzocht.",
-          "image": "assets/images/pill.png",
+          "image": "assets/images/minigame1/pill.png",
         };
       case 2:
         return {
@@ -59,7 +59,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
           "description":
           "Ontdek hoe een medicijn zich ontwikkelt!",
           "explanation": "Hier komt uitleg voor game 2...",
-          "image": "assets/images/pill.png",
+          "image": "assets/images/minigame1/pill.png",
         };
       case 3:
         return {
@@ -107,7 +107,6 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
           children: [
             const SizedBox(height: 20),
 
-            /// 🔥 MAIN CARD
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 25),
               decoration: BoxDecoration(
@@ -168,7 +167,6 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
 
             const SizedBox(height: 30),
 
-            /// LEVEL SELECTIE
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -180,7 +178,6 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
 
             const SizedBox(height: 30),
 
-            /// START BUTTON
             Padding(
               padding:
               const EdgeInsets.symmetric(horizontal: 50),
