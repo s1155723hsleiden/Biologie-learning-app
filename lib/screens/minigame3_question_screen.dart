@@ -228,7 +228,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
           text: "Hersenen",
           isCorrect: true,
           feedbackTitle: "Correct!",
-          feedbackBody: "Hoofdpijn ontstaat in de hersenen, dus het medicijn moet daar terechtkomen om effect te hebben.",
+          feedbackBody: "Hoofdpijn ontstaat in de het brein, dus het medicijn moet daar terechtkomen om effect te hebben.",
           feedbackSub: "Het medicijn bereikt zijn doelwit...",
         ),
         AnswerData(
@@ -758,51 +758,15 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
               const SizedBox(width: 10),
             ],
           ),
-          body: LayoutBuilder(
-            builder: (context, constraints) {
-              final h = constraints.maxHeight;
-              final w = constraints.maxWidth;
-
-              const double centerXFactor = -0.1;
-              const double centerYFactor = 0.5;
-              final double radius = w * 0.45;
-              final double centerX = w * centerXFactor;
-              final double centerY = h * centerYFactor;
-
-              final double spokeLengthLong = w * 0.45;
-              final double spokeLengthShort = w * 0.35;
-
-              Offset getButtonPos(double angleDegrees, double length, double btnW, double btnH) {
-                double angleRad = angleDegrees * math.pi / 180;
-                double endDist = radius - 20 + length;
-                double x = centerX + endDist * math.cos(angleRad);
-                double y = centerY + endDist * math.sin(angleRad);
-                return Offset(x - (btnW / 2), y - (btnH / 2));
-              }
-
-              const double btnH = 70;
-              final pos1 = getButtonPos(-40, spokeLengthShort, 220, btnH);
-              final pos2 = getButtonPos(0, spokeLengthLong, 220, btnH);
-              final pos3 = getButtonPos(40, spokeLengthShort, 220, btnH);
-
-              return Stack(
+          body: Stack(
+            children: [
+              Column(
                 children: [
-                  CustomPaint(
-                    size: Size(w, h),
-                    painter: ShapePainter(
-                      centerXFactor: centerXFactor,
-                      centerYFactor: centerYFactor,
-                      radius: radius,
-                      spokeLengthShort: spokeLengthShort,
-                      spokeLengthLong: spokeLengthLong,
-                    ),
-                  ),
-
-                  Positioned(
-                    top: 20,
-                    left: 20,
-                    right: 20,
+                  Padding(
+                    padding: const EdgeInsets.all(20.0),
                     child: Container(
+                      width: double.infinity,
+                      constraints: const BoxConstraints(maxHeight: 180),
                       padding: const EdgeInsets.all(15),
                       decoration: BoxDecoration(
                         color: const Color(0xFF600000),
@@ -815,41 +779,88 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
                           ),
                         ],
                       ),
-                      child: Text(
-                        currentQuestion.question,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
+                      child: SingleChildScrollView(
+                        child: Text(
+                          currentQuestion.question,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ),
                   ),
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final h = constraints.maxHeight;
+                        final w = constraints.maxWidth;
 
-                  Positioned(
-                    top: pos1.dy,
-                    left: pos1.dx,
-                    child: _buildOptionButton(currentQuestion.answers[0].text, 220, btnH, () => _handleAnswer(currentQuestion.answers[0])),
+                        const double centerXFactor = -0.1;
+                        const double centerYFactor = 0.5;
+                        final double radius = w * 0.45;
+                        final double centerX = w * centerXFactor;
+                        final double centerY = h * centerYFactor;
+
+                        final double spokeLengthLong = w * 0.45;
+                        final double spokeLengthShort = w * 0.35;
+
+                        Offset getButtonPos(double angleDegrees, double length, double btnW, double btnH) {
+                          double angleRad = angleDegrees * math.pi / 180;
+                          double endDist = radius - 20 + length;
+                          double x = centerX + endDist * math.cos(angleRad);
+                          double y = centerY + endDist * math.sin(angleRad);
+                          return Offset(x - (btnW / 2), y - (btnH / 2));
+                        }
+
+                        const double btnH = 70;
+                        final pos1 = getButtonPos(-40, spokeLengthShort, 220, btnH);
+                        final pos2 = getButtonPos(0, spokeLengthLong, 220, btnH);
+                        final pos3 = getButtonPos(40, spokeLengthShort, 220, btnH);
+
+                        return Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            CustomPaint(
+                              size: Size(w, h),
+                              painter: ShapePainter(
+                                centerXFactor: centerXFactor,
+                                centerYFactor: centerYFactor,
+                                radius: radius,
+                                spokeLengthShort: spokeLengthShort,
+                                spokeLengthLong: spokeLengthLong,
+                              ),
+                            ),
+
+                            Positioned(
+                              top: pos1.dy,
+                              left: pos1.dx,
+                              child: _buildOptionButton(currentQuestion.answers[0].text, 220, btnH, () => _handleAnswer(currentQuestion.answers[0])),
+                            ),
+
+                            Positioned(
+                              top: pos2.dy,
+                              left: pos2.dx,
+                              child: _buildOptionButton(currentQuestion.answers[1].text, 220, btnH, () => _handleAnswer(currentQuestion.answers[1])),
+                            ),
+
+                            Positioned(
+                              top: pos3.dy,
+                              left: pos3.dx,
+                              child: _buildOptionButton(currentQuestion.answers[2].text, 220, btnH, () => _handleAnswer(currentQuestion.answers[2])),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
                   ),
-
-                  Positioned(
-                    top: pos2.dy,
-                    left: pos2.dx,
-                    child: _buildOptionButton(currentQuestion.answers[1].text, 220, btnH, () => _handleAnswer(currentQuestion.answers[1])),
-                  ),
-
-                  Positioned(
-                    top: pos3.dy,
-                    left: pos3.dx,
-                    child: _buildOptionButton(currentQuestion.answers[2].text, 220, btnH, () => _handleAnswer(currentQuestion.answers[2])),
-                  ),
-
-                  if (_showFeedback) _buildFeedbackOverlay(),
-                  if (_isPaused) _buildPauseMenu(),
                 ],
-              );
-            },
+              ),
+              if (_showFeedback) _buildFeedbackOverlay(),
+              if (_isPaused) _buildPauseMenu(),
+            ],
           ),
         ),
       ),
