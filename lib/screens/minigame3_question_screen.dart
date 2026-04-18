@@ -49,6 +49,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
   late int _score;
   bool _showFeedback = false;
   bool _isFinished = false;
+  bool _isPaused = false;
   AnswerData? _selectedAnswer;
   final Stopwatch _stopwatch = Stopwatch();
   late List<QuestionData> _activeQuestions;
@@ -69,6 +70,17 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
     }).toList();
     
     _stopwatch.start();
+  }
+
+  void _togglePause() {
+    setState(() {
+      _isPaused = !_isPaused;
+      if (_isPaused) {
+        _stopwatch.stop();
+      } else {
+        _stopwatch.start();
+      }
+    });
   }
 
   final List<QuestionData> _questionsLevel1 = [
@@ -125,7 +137,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
       ],
     ),
     QuestionData(
-      question: "Welke manier van toedienen werkt het snelst?",
+      question: "Welke manier van het toedienen van medicatie werkt het snelst?",
       answers: [
         AnswerData(
           text: "Injectie",
@@ -151,7 +163,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
       ],
     ),
     QuestionData(
-      question: "Hoe wordt een medicijn vervoerd?",
+      question: "Hoe wordt een medicijn in het lichaam vervoerd?",
       answers: [
         AnswerData(
           text: "Bloed",
@@ -171,13 +183,13 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
           text: "Spieren",
           isCorrect: false,
           feedbackTitle: "Helaas...",
-          feedbackBody: "Spieren zorgen for beweging van het lichaam, niet voor transport van stoffen.",
+          feedbackBody: "Spieren zorgen for beweging van het lichaam, niet for transport van stoffen.",
           feedbackSub: "Dit pad loopt dood...",
         ),
       ],
     ),
     QuestionData(
-      question: "Komt elk medicijn overal?",
+      question: "Komt elk medicijn overal in het lichaam?",
       answers: [
         AnswerData(
           text: "Ja",
@@ -216,7 +228,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
           text: "Hersenen",
           isCorrect: true,
           feedbackTitle: "Correct!",
-          feedbackBody: "Hoofdpijn ontstaat in de hersenen, dus het medicijn moet daar terechtkomen om effect te hebben.",
+          feedbackBody: "Hoofdpijn ontstaat in de het brein, dus het medicijn moet daar terechtkomen om effect te hebben.",
           feedbackSub: "Het medicijn bereikt zijn doelwit...",
         ),
         AnswerData(
@@ -255,7 +267,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
       ],
     ),
     QuestionData(
-      question: "Wat gebeurt er met een medicijn?",
+      question: "Wat gebeurt er met een medicijn als het in het lichaam is?",
       answers: [
         AnswerData(
           text: "Het medicijn wordt sterker",
@@ -281,7 +293,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
       ],
     ),
     QuestionData(
-      question: "Waarom is afbraak belangrijk?",
+      question: "Waarom is afbraak van een medicijn belangrijk?",
       answers: [
         AnswerData(
           text: "Daardoor gaat het medicijn sneller werken",
@@ -307,7 +319,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
       ],
     ),
     QuestionData(
-      question: "Hoe verlaat een tablet meestal het lichaam?",
+      question: "Hoe verlaat een medicijn meestal het lichaam?",
       answers: [
         AnswerData(
           text: "Via zweet",
@@ -388,7 +400,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
       ],
     ),
     QuestionData(
-      question: "Waarom moet een medicijn eerst oplossen?",
+      question: "Waarom moet een medicijn in het lichaam eerst oplossen?",
       answers: [
         AnswerData(
           text: "Anders kan het niet door de darmwand",
@@ -414,7 +426,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
       ],
     ),
     QuestionData(
-      question: "Waarom werkt een injectie sneller?",
+      question: "Waarom werkt een injectie sneller dan bijvoorbeeld een pil?",
       answers: [
         AnswerData(
           text: "Omdat het direct in de bloedbaan komt",
@@ -570,7 +582,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
       ],
     ),
     QuestionData(
-      question: "Wat gebeurt er bij snelle afbraak?",
+      question: "Wat gebeurt er bij snelle afbraak van het medicijn?",
       answers: [
         AnswerData(
           text: "Het medicijn werkt langer",
@@ -596,7 +608,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
       ],
     ),
     QuestionData(
-      question: "Wat gebeurt er bij langzame uitscheiding?",
+      question: "Wat gebeurt er bij een langzame uitscheiding?",
       answers: [
         AnswerData(
           text: "Het medicijn verdwijnt sneller",
@@ -733,88 +745,122 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
         child: Scaffold(
           backgroundColor: const Color(0xFFE32626),
           appBar: AppBar(
-            backgroundColor: const Color(0xFF600000),
+            backgroundColor: secondaryColor,
             elevation: 0,
             centerTitle: true,
             automaticallyImplyLeading: false,
-            toolbarHeight: 120,
-            title: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: SingleChildScrollView(
-                child: Text(
-                  currentQuestion.question,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+            title: Image.asset('assets/images/img_1.png', height: 40),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.pause, size: 35, color: Colors.white),
+                onPressed: _togglePause,
               ),
-            ),
+              const SizedBox(width: 10),
+            ],
           ),
-          body: LayoutBuilder(
-            builder: (context, constraints) {
-              final h = constraints.maxHeight;
-              final w = constraints.maxWidth;
-
-              const double centerXFactor = -0.1;
-              const double centerYFactor = 0.5;
-              final double radius = w * 0.45;
-              final double centerX = w * centerXFactor;
-              final double centerY = h * centerYFactor;
-
-              final double spokeLengthLong = w * 0.45;
-              final double spokeLengthShort = w * 0.35;
-
-              Offset getButtonPos(double angleDegrees, double length, double btnW, double btnH) {
-                double angleRad = angleDegrees * math.pi / 180;
-                double endDist = radius - 20 + length;
-                double x = centerX + endDist * math.cos(angleRad);
-                double y = centerY + endDist * math.sin(angleRad);
-                return Offset(x - (btnW / 2), y - (btnH / 2));
-              }
-
-              const double btnH = 70;
-              final pos1 = getButtonPos(-40, spokeLengthShort, 220, btnH);
-              final pos2 = getButtonPos(0, spokeLengthLong, 220, btnH);
-              final pos3 = getButtonPos(40, spokeLengthShort, 220, btnH);
-
-              return Stack(
+          body: Stack(
+            children: [
+              Column(
                 children: [
-                  CustomPaint(
-                    size: Size(w, h),
-                    painter: ShapePainter(
-                      centerXFactor: centerXFactor,
-                      centerYFactor: centerYFactor,
-                      radius: radius,
-                      spokeLengthShort: spokeLengthShort,
-                      spokeLengthLong: spokeLengthLong,
+                  Padding(
+                    padding: const EdgeInsets.all(20.0),
+                    child: Container(
+                      width: double.infinity,
+                      constraints: const BoxConstraints(maxHeight: 180),
+                      padding: const EdgeInsets.all(15),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF600000),
+                        borderRadius: BorderRadius.circular(15),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.3),
+                            blurRadius: 10,
+                            offset: const Offset(0, 5),
+                          ),
+                        ],
+                      ),
+                      child: SingleChildScrollView(
+                        child: Text(
+                          currentQuestion.question,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final h = constraints.maxHeight;
+                        final w = constraints.maxWidth;
 
-                  Positioned(
-                    top: pos1.dy,
-                    left: pos1.dx,
-                    child: _buildOptionButton(currentQuestion.answers[0].text, 220, btnH, () => _handleAnswer(currentQuestion.answers[0])),
+                        const double centerXFactor = -0.1;
+                        const double centerYFactor = 0.5;
+                        final double radius = w * 0.45;
+                        final double centerX = w * centerXFactor;
+                        final double centerY = h * centerYFactor;
+
+                        final double spokeLengthLong = w * 0.45;
+                        final double spokeLengthShort = w * 0.35;
+
+                        Offset getButtonPos(double angleDegrees, double length, double btnW, double btnH) {
+                          double angleRad = angleDegrees * math.pi / 180;
+                          double endDist = radius - 20 + length;
+                          double x = centerX + endDist * math.cos(angleRad);
+                          double y = centerY + endDist * math.sin(angleRad);
+                          return Offset(x - (btnW / 2), y - (btnH / 2));
+                        }
+
+                        const double btnH = 70;
+                        final pos1 = getButtonPos(-40, spokeLengthShort, 220, btnH);
+                        final pos2 = getButtonPos(0, spokeLengthLong, 220, btnH);
+                        final pos3 = getButtonPos(40, spokeLengthShort, 220, btnH);
+
+                        return Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            CustomPaint(
+                              size: Size(w, h),
+                              painter: ShapePainter(
+                                centerXFactor: centerXFactor,
+                                centerYFactor: centerYFactor,
+                                radius: radius,
+                                spokeLengthShort: spokeLengthShort,
+                                spokeLengthLong: spokeLengthLong,
+                              ),
+                            ),
+
+                            Positioned(
+                              top: pos1.dy,
+                              left: pos1.dx,
+                              child: _buildOptionButton(currentQuestion.answers[0].text, 220, btnH, () => _handleAnswer(currentQuestion.answers[0])),
+                            ),
+
+                            Positioned(
+                              top: pos2.dy,
+                              left: pos2.dx - 20, // Moved slightly more to the left
+                              child: _buildOptionButton(currentQuestion.answers[1].text, 220, btnH, () => _handleAnswer(currentQuestion.answers[1])),
+                            ),
+
+                            Positioned(
+                              top: pos3.dy,
+                              left: pos3.dx,
+                              child: _buildOptionButton(currentQuestion.answers[2].text, 220, btnH, () => _handleAnswer(currentQuestion.answers[2])),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
                   ),
-
-                  Positioned(
-                    top: pos2.dy,
-                    left: pos2.dx,
-                    child: _buildOptionButton(currentQuestion.answers[1].text, 220, btnH, () => _handleAnswer(currentQuestion.answers[1])),
-                  ),
-
-                  Positioned(
-                    top: pos3.dy,
-                    left: pos3.dx,
-                    child: _buildOptionButton(currentQuestion.answers[2].text, 220, btnH, () => _handleAnswer(currentQuestion.answers[2])),
-                  ),
-
-                  if (_showFeedback) _buildFeedbackOverlay(),
                 ],
-              );
-            },
+              ),
+              if (_showFeedback) _buildFeedbackOverlay(),
+              if (_isPaused) _buildPauseMenu(),
+            ],
           ),
         ),
       ),
@@ -1018,6 +1064,49 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
                 ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPauseMenu() {
+    return Container(
+      color: Colors.black.withOpacity(0.5),
+      child: Center(
+        child: Container(
+          width: 300,
+          padding: const EdgeInsets.all(30),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xFF1D49A6), width: 5),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text("Pauzemenu", style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.black)),
+              const SizedBox(height: 30),
+              ElevatedButton(
+                onPressed: _togglePause,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF56BC48),
+                  minimumSize: const Size(double.infinity, 50),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                ),
+                child: const Text("Ga verder", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              ),
+              const SizedBox(height: 15),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(context),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF1D49A6),
+                  minimumSize: const Size(double.infinity, 50),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                ),
+                child: const Text("Terug naar minigames", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              ),
+            ],
           ),
         ),
       ),
