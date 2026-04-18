@@ -842,7 +842,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
 
                             Positioned(
                               top: pos2.dy,
-                              left: pos2.dx,
+                              left: pos2.dx - 20, // Moved slightly more to the left
                               child: _buildOptionButton(currentQuestion.answers[1].text, 220, btnH, () => _handleAnswer(currentQuestion.answers[1])),
                             ),
 
