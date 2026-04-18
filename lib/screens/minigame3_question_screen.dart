@@ -49,6 +49,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
   late int _score;
   bool _showFeedback = false;
   bool _isFinished = false;
+  bool _isPaused = false;
   AnswerData? _selectedAnswer;
   final Stopwatch _stopwatch = Stopwatch();
   late List<QuestionData> _activeQuestions;
@@ -69,6 +70,17 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
     }).toList();
     
     _stopwatch.start();
+  }
+
+  void _togglePause() {
+    setState(() {
+      _isPaused = !_isPaused;
+      if (_isPaused) {
+        _stopwatch.stop();
+      } else {
+        _stopwatch.start();
+      }
+    });
   }
 
   final List<QuestionData> _questionsLevel1 = [
@@ -171,7 +183,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
           text: "Spieren",
           isCorrect: false,
           feedbackTitle: "Helaas...",
-          feedbackBody: "Spieren zorgen for beweging van het lichaam, niet voor transport van stoffen.",
+          feedbackBody: "Spieren zorgen for beweging van het lichaam, niet for transport van stoffen.",
           feedbackSub: "Dit pad loopt dood...",
         ),
       ],
@@ -733,25 +745,18 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
         child: Scaffold(
           backgroundColor: const Color(0xFFE32626),
           appBar: AppBar(
-            backgroundColor: const Color(0xFF600000),
+            backgroundColor: secondaryColor,
             elevation: 0,
             centerTitle: true,
             automaticallyImplyLeading: false,
-            toolbarHeight: 120,
-            title: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: SingleChildScrollView(
-                child: Text(
-                  currentQuestion.question,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+            title: Image.asset('assets/images/img_1.png', height: 40),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.pause, size: 35, color: Colors.white),
+                onPressed: _togglePause,
               ),
-            ),
+              const SizedBox(width: 10),
+            ],
           ),
           body: LayoutBuilder(
             builder: (context, constraints) {
@@ -794,6 +799,35 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
                   ),
 
                   Positioned(
+                    top: 20,
+                    left: 20,
+                    right: 20,
+                    child: Container(
+                      padding: const EdgeInsets.all(15),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF600000),
+                        borderRadius: BorderRadius.circular(15),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.3),
+                            blurRadius: 10,
+                            offset: const Offset(0, 5),
+                          ),
+                        ],
+                      ),
+                      child: Text(
+                        currentQuestion.question,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  Positioned(
                     top: pos1.dy,
                     left: pos1.dx,
                     child: _buildOptionButton(currentQuestion.answers[0].text, 220, btnH, () => _handleAnswer(currentQuestion.answers[0])),
@@ -812,6 +846,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
                   ),
 
                   if (_showFeedback) _buildFeedbackOverlay(),
+                  if (_isPaused) _buildPauseMenu(),
                 ],
               );
             },
@@ -1018,6 +1053,49 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
                 ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPauseMenu() {
+    return Container(
+      color: Colors.black.withOpacity(0.5),
+      child: Center(
+        child: Container(
+          width: 300,
+          padding: const EdgeInsets.all(30),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xFF1D49A6), width: 5),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text("Pauzemenu", style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.black)),
+              const SizedBox(height: 30),
+              ElevatedButton(
+                onPressed: _togglePause,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF56BC48),
+                  minimumSize: const Size(double.infinity, 50),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                ),
+                child: const Text("Ga verder", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              ),
+              const SizedBox(height: 15),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(context),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF1D49A6),
+                  minimumSize: const Size(double.infinity, 50),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                ),
+                child: const Text("Terug naar minigames", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              ),
+            ],
           ),
         ),
       ),
