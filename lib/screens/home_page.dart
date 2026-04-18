@@ -128,7 +128,7 @@ class _HomePageState extends State<HomePage> {
     Medicine(
       name: "Arnica zalf",
       description: "Een zalf op basis van een bergplant die zou helpen bij blauwe plekken en spierpijn. De werking is niet officieel bewezen.",
-      imagePath: 'assets/images/img_6.png',
+      imagePath: 'assets/images/arnica.png',
       category: 'Alt',
       explanationCorrect: "Arnica is een bekend voorbeeld van een homeopathisch of kruidenmiddel. Omdat de werking niet volgens de officiële regels is aangetoond, is het een alternatief middel.",
       explanationWrongBio: "Dit is een direct extract van een plant, er komt geen ingewikkelde biotechnologie aan te pas.",

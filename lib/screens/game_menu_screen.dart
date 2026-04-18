@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../const.dart';
 import 'difficulty_screen.dart';
+import 'development_difficulty_screen.dart';
 
 class GameMenuScreen extends StatelessWidget {
   const GameMenuScreen({super.key});
@@ -30,7 +31,7 @@ class GameMenuScreen extends StatelessWidget {
 
           _gameCard(
             context,
-            "Ontwikkelingsproces",
+            "Ontwikkelingsproces van een medicijn",
             "assets/images/ld_2.png",
             2,
           ),
@@ -51,12 +52,21 @@ class GameMenuScreen extends StatelessWidget {
   Widget _gameCard(BuildContext context, String title, String imagePath, int gameId) {
     return GestureDetector(
       onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => DifficultyScreen(gameId: gameId),
-          ),
-        );
+        if (gameId == 2) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => DevelopmentDifficultyScreen(gameId: gameId),
+            ),
+          );
+        } else {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => DifficultyScreen(gameId: gameId),
+            ),
+          );
+        }
       },
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 40, vertical: 25),
