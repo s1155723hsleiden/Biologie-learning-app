@@ -79,35 +79,31 @@ void main() {
         home: Scaffold(body: HomeScreen(roomService: roomService)),
       ));
       
-      // We gebruiken meerdere kleine pumps ipv pumpAndSettle om 'Multiple exceptions' issues
-      // te vermijden die vaak komen door animaties of timers (zoals in QrImageView of Progress Indicators).
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
       expect(find.text('Welkom bij StudieSTAP'), findsOneWidget);
       expect(find.text('Host een Room'), findsOneWidget);
-      expect(find.byType(LobbyContent), findsNothing);
     });
 
-    testWidgets('HomeScreen switcht naar Lobby als Room ID aanwezig is', (WidgetTester tester) async {
-      // Gebruik expliciet setMockInitialValues aan het begin van de test
-      SharedPreferences.setMockInitialValues({'current_room_id': 'TEST66'});
-
-      await fakeFirestore.collection('rooms').doc('TEST66').set({
-        'hostId': 'someone_else',
-        'gameState': 'lobby',
-        'expiresAt': Timestamp.fromDate(DateTime.now().add(const Duration(hours: 1))),
-      });
+    testWidgets('HomeScreen opent LobbyScreen bij hosten', (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues({});
 
       await tester.pumpWidget(MaterialApp(
-        home: Scaffold(body: HomeScreen(roomService: roomService)),
+        home: HomeScreen(roomService: roomService),
       ));
       
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
 
-      expect(find.text('Room code: TEST66'), findsOneWidget);
-      expect(find.byType(LobbyContent), findsOneWidget);
+      await tester.tap(find.text('Host een Room'));
+      
+      // Wacht op de navigatie en UI updates
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
+
+      expect(find.byType(RoomLobbyScreen), findsOneWidget);
+      expect(find.textContaining('Room code:'), findsOneWidget);
     });
 
     test('Start Game wijzigt status in Firestore', () async {

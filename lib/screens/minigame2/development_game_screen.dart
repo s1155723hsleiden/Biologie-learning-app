@@ -28,11 +28,15 @@ class DevelopmentQuestion {
 class DevelopmentGameScreen extends StatefulWidget {
   final String difficulty;
   final String? roomId;
+  final LeaderboardService? leaderboardService;
+  final RoomService? roomService;
 
   const DevelopmentGameScreen({
     super.key,
     required this.difficulty,
     this.roomId,
+    this.leaderboardService,
+    this.roomService,
   });
 
   @override
@@ -40,8 +44,8 @@ class DevelopmentGameScreen extends StatefulWidget {
 }
 
 class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
-  final LeaderboardService _leaderboardService = LeaderboardService();
-  final RoomService _roomService = RoomService();
+  late final LeaderboardService _leaderboardService;
+  late final RoomService _roomService;
 
   late List<DevelopmentQuestion> questions;
   int currentQuestionIndex = 0;
@@ -55,6 +59,8 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
   @override
   void initState() {
     super.initState();
+    _leaderboardService = widget.leaderboardService ?? LeaderboardService();
+    _roomService = widget.roomService ?? RoomService();
     _initializeGame();
   }
 
@@ -513,6 +519,8 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
                       builder: (_) => DevelopmentGameScreen(
                         difficulty: "Gemiddeld",
                         roomId: widget.roomId,
+                        leaderboardService: _leaderboardService,
+                        roomService: _roomService,
                       ),
                     ),
                   );
