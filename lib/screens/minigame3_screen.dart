@@ -320,7 +320,7 @@ class _Minigame3ScreenState extends State<Minigame3Screen> {
       elevation: 0,
       centerTitle: true,
       automaticallyImplyLeading: false,
-      title: Image.asset('lib/images/img_1.png', height: 40),
+      title: Image.asset('assets/images/img_1.png', height: 40),
       actions: [
         IconButton(
           icon: const Icon(Icons.pause, size: 35, color: Colors.white),
