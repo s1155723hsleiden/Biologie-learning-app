@@ -36,12 +36,12 @@ class _DevelopmentDifficultyScreenState extends State<DevelopmentDifficultyScree
         backgroundColor: secondaryColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: textColor),
+          icon: const Icon(Icons.arrow_back_ios, color: textColor, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         title: Image.asset(
           'assets/images/header_logo.png',
-          height: 40,
+          height: 35,
           fit: BoxFit.contain,
         ),
         centerTitle: true,
@@ -62,7 +62,7 @@ class _DevelopmentDifficultyScreenState extends State<DevelopmentDifficultyScree
                     _buildNotebookLine("over het ontwikkelingsproces van een"),
                     _buildNotebookLine("geneesmiddel, dit gebeurt erg zorgvuldig!"),
                     _buildNotebookLine("Veel succes!"),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 5),
                   ],
                 ),
                 // Red vertical line
@@ -81,7 +81,7 @@ class _DevelopmentDifficultyScreenState extends State<DevelopmentDifficultyScree
           
           // Zigzag effect
           Container(
-            height: 20,
+            height: 15,
             width: double.infinity,
             color: Colors.grey[200],
             child: CustomPaint(
@@ -93,19 +93,19 @@ class _DevelopmentDifficultyScreenState extends State<DevelopmentDifficultyScree
             child: SingleChildScrollView(
               child: Column(
                 children: [
-                  const SizedBox(height: 40),
+                  const SizedBox(height: 20),
                   
                   // Level Selection
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       _levelButton(1, 'assets/images/niveau1_voetjes.png'),
-                      const SizedBox(width: 20),
+                      const SizedBox(width: 15),
                       _levelButton(2, 'assets/images/niveau2_voetjes.png'),
                     ],
                   ),
 
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 15),
 
                   // NOTICE (Disclaimer)
                   Padding(
@@ -114,14 +114,14 @@ class _DevelopmentDifficultyScreenState extends State<DevelopmentDifficultyScree
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         const Icon(Icons.report_problem,
-                            color: Colors.orange, size: 18),
-                        const SizedBox(width: 8),
+                            color: Colors.orange, size: 14),
+                        const SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             "Let op! Level 2 gaat dieper in op de stof!",
                             style: TextStyle(
                               color: Colors.orange.shade800,
-                              fontSize: 12,
+                              fontSize: 10,
                               fontStyle: FontStyle.italic,
                               fontWeight: FontWeight.bold,
                             ),
@@ -131,7 +131,7 @@ class _DevelopmentDifficultyScreenState extends State<DevelopmentDifficultyScree
                     ),
                   ),
 
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 20),
 
                   // Start Game Button
                   Padding(
@@ -140,59 +140,62 @@ class _DevelopmentDifficultyScreenState extends State<DevelopmentDifficultyScree
                       onPressed: _startGame,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: primaryColor,
-                        minimumSize: const Size(double.infinity, 60),
+                        minimumSize: const Size(double.infinity, 50),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(15),
                         ),
-                        elevation: 5,
+                        elevation: 3,
                       ),
                       child: const Text(
                         "Start Game",
                         style: TextStyle(
                           color: textColor,
                           fontWeight: FontWeight.bold,
-                          fontSize: 28,
+                          fontSize: 16,
                         ),
                       ),
                     ),
                   ),
 
-                  const SizedBox(height: 60),
+                  const SizedBox(height: 30),
 
                   // Extra Explanation Section
                   const Text(
                     "Nog extra uitleg nodig?",
                     style: TextStyle(
-                      fontSize: 20,
+                      fontSize: 13,
                       fontStyle: FontStyle.italic,
                       fontWeight: FontWeight.w500,
                       color: headingColor,
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  ElevatedButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const DevelopmentExplanationScreen(),
+                  const SizedBox(height: 8),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 50),
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const DevelopmentExplanationScreen(),
+                          ),
+                        );
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: primaryColor,
+                        minimumSize: const Size(double.infinity, 50),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15),
                         ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: primaryColor,
-                      padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(25),
+                        elevation: 3,
                       ),
-                      elevation: 5,
-                    ),
-                    child: const Text(
-                      "Klik hier!",
-                      style: TextStyle(
-                        color: textColor,
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
+                      child: const Text(
+                        "Klik hier!",
+                        style: TextStyle(
+                          color: textColor,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ),
@@ -209,20 +212,24 @@ class _DevelopmentDifficultyScreenState extends State<DevelopmentDifficultyScree
   Widget _buildNotebookLine(String text) {
     return Container(
       width: double.infinity,
-      height: 45,
+      height: 35,
       decoration: const BoxDecoration(
         border: Border(
           bottom: BorderSide(color: contrastColor, width: 2),
         ),
       ),
-      padding: const EdgeInsets.only(left: 50, bottom: 5),
+      padding: const EdgeInsets.only(left: 50, right: 15, bottom: 5),
       alignment: Alignment.bottomLeft,
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w400,
-          color: headingColor,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.bottomLeft,
+        child: Text(
+          text,
+          style: const TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w400,
+            color: headingColor,
+          ),
         ),
       ),
     );
@@ -237,7 +244,7 @@ class _DevelopmentDifficultyScreenState extends State<DevelopmentDifficultyScree
         });
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected ? primaryColor : primaryColor.withOpacity(0.7),
           borderRadius: BorderRadius.circular(12),
@@ -258,12 +265,13 @@ class _DevelopmentDifficultyScreenState extends State<DevelopmentDifficultyScree
               style: const TextStyle(
                 color: textColor,
                 fontWeight: FontWeight.bold,
+                fontSize: 11,
               ),
             ),
             const SizedBox(width: 8),
             Image.asset(
               imagePath,
-              height: 25,
+              height: 18,
               fit: BoxFit.contain,
             ),
           ],
