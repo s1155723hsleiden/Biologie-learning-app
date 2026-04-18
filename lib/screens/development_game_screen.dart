@@ -5,13 +5,23 @@ import '../services/room_service.dart';
 
 class DevelopmentStep {
   final String title;
-  final String description;
   final int correctOrder;
 
   DevelopmentStep({
     required this.title,
-    required this.description,
     required this.correctOrder,
+  });
+}
+
+class DevelopmentQuestion {
+  final String header1;
+  final String header2;
+  final List<DevelopmentStep> steps;
+
+  DevelopmentQuestion({
+    required this.header1,
+    required this.header2,
+    required this.steps,
   });
 }
 
@@ -33,16 +43,10 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
   final LeaderboardService _leaderboardService = LeaderboardService();
   final RoomService _roomService = RoomService();
 
-  late List<DevelopmentStep> steps;
-  
-  // Level 1 state
+  late List<DevelopmentQuestion> questions;
+  int currentQuestionIndex = 0;
   late List<DevelopmentStep> currentSteps;
   
-  // Level 2 state
-  int currentQuestionIndex = 0;
-  late List<DevelopmentStep> level2Questions;
-  late List<String> currentOptions;
-
   bool isFinished = false;
   int score = 0;
   Stopwatch stopwatch = Stopwatch();
@@ -50,73 +54,77 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
   @override
   void initState() {
     super.initState();
-    _initializeSteps();
     _initializeGame();
   }
 
-  void _initializeSteps() {
-    steps = [
-      DevelopmentStep(
-        title: "Doelwit vinden",
-        description: "Het opsporen van de biologische \"fout\" in het lichaam (zoals een gen of eiwit) die de ziekte veroorzaakt en aangepakt moet worden.",
-        correctOrder: 1,
-      ),
-      DevelopmentStep(
-        title: "Werkzame stof vinden",
-        description: "Het ontwerpen of selecteren van een molecuul dat precies op het gevonden doelwit past om de werking ervan te beïnvloeden.",
-        correctOrder: 2,
-      ),
-      DevelopmentStep(
-        title: "Laboratorium onderzoek",
-        description: "De eerste biologische tests buiten een levend organisme, uitgevoerd op losse cellen of weefsels in een gecontroleerde omgeving.",
-        correctOrder: 3,
-      ),
-      DevelopmentStep(
-        title: "(Pre) klinisch onderzoek",
-        description: "Het testen van het medicijn op levende organismen of complexe modellen om te zien hoe een volledig lichaam met organen reageert.",
-        correctOrder: 4,
-      ),
-      DevelopmentStep(
-        title: "Klinisch onderzoek",
-        description: "De laatste fase waarbij het medicijn onder strikte controle wordt getest op menselijke vrijwilligers en patiënten voor de uiteindelijke goedkeuring.",
-        correctOrder: 5,
-      ),
-    ];
+  void _initializeGame() {
+    if (widget.difficulty == "Makkelijk") {
+      questions = [
+        DevelopmentQuestion(
+          header1: "Zet de fases van het ontwikkelingsproces van",
+          header2: "een geneesmiddel in de juiste volgorde!",
+          steps: [
+            DevelopmentStep(title: "Doelwit vinden", correctOrder: 1),
+            DevelopmentStep(title: "Werkzame stof vinden", correctOrder: 2),
+            DevelopmentStep(title: "Laboratorium onderzoek", correctOrder: 3),
+            DevelopmentStep(title: "(Pre) klinisch onderzoek", correctOrder: 4),
+            DevelopmentStep(title: "Klinisch onderzoek", correctOrder: 5),
+          ],
+        )
+      ];
+    } else {
+      questions = [
+        DevelopmentQuestion(
+          header1: "Welke stappen gebeuren er tijdens de eerste 2 fasen:",
+          header2: "Doelwit en werkzame stof vinden?",
+          steps: [
+            DevelopmentStep(
+              title: "Begrijpen: Onderzoeken welk eiwit, gen of enzym de ziekte veroorzaakt.",
+              correctOrder: 1,
+            ),
+            DevelopmentStep(
+              title: "Doel kiezen: Een specifiek doelwit in het lichaam aanwijzen waar het medicijn op moet gaan werken (zoals een receptor).",
+              correctOrder: 2,
+            ),
+            DevelopmentStep(
+              title: "Match zoeken: In de computer of het lab een molecuul vinden dat bij dit doelwit past.",
+              correctOrder: 3,
+            ),
+          ],
+        ),
+        DevelopmentQuestion(
+          header1: "Welke stappen gebeuren er tijdens de derde fase:",
+          header2: "Laboratorium onderzoek?",
+          steps: [
+            DevelopmentStep(
+              title: "Giftigheid: Vaststellen of de cellen blijven leven of dat de stof direct dodelijk is voor de celstructuur.",
+              correctOrder: 1,
+            ),
+            DevelopmentStep(
+              title: "Stofwisseling checken: Controleren of het middel de normale chemische reacties in de cel niet in de war schopt.",
+              correctOrder: 2,
+            ),
+            DevelopmentStep(
+              title: "Cel testen: De werkzame stof toevoegen aan losse cellen in kweekschaaltjes om te zien of het de ziekte stop.",
+              correctOrder: 3,
+            ),
+          ],
+        ),
+      ];
+    }
+    
+    currentQuestionIndex = 0;
+    _loadQuestion();
+    stopwatch.start();
   }
 
-  void _initializeGame() {
+  void _loadQuestion() {
     setState(() {
-      isFinished = false;
-      if (widget.difficulty == "Makkelijk") {
-        currentSteps = List.from(steps)..shuffle();
-      } else {
-        currentQuestionIndex = 0;
-        level2Questions = List.from(steps)..shuffle();
-        _prepareLevel2Options();
-      }
-      stopwatch.reset();
-      stopwatch.start();
+      currentSteps = List.from(questions[currentQuestionIndex].steps)..shuffle();
     });
   }
 
-  void _prepareLevel2Options() {
-    final correctStep = level2Questions[currentQuestionIndex];
-    List<String> options = [correctStep.description];
-    
-    // Voeg 2 willekeurige foute opties toe
-    List<String> otherDescriptions = steps
-        .where((s) => s.correctOrder != correctStep.correctOrder)
-        .map((s) => s.description)
-        .toList();
-    otherDescriptions.shuffle();
-    options.addAll(otherDescriptions.take(2));
-    options.shuffle();
-    
-    currentOptions = options;
-  }
-
   void _checkOrder() {
-    stopwatch.stop();
     bool isCorrect = true;
     for (int i = 0; i < currentSteps.length; i++) {
       if (currentSteps[i].correctOrder != i + 1) {
@@ -126,51 +134,34 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
     }
 
     if (isCorrect) {
-      int timeTaken = stopwatch.elapsedMilliseconds;
-      int speedBonus = (2000 - (timeTaken / 10).clamp(0, 2000)).toInt();
-      score += 1000 + speedBonus;
-      _saveScore();
-      setState(() {
-        isFinished = true;
-      });
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Nog niet de juiste volgorde, probeer het nog eens!"),
-          backgroundColor: Colors.red,
-        ),
-      );
-      stopwatch.start();
-    }
-  }
-
-  void _handleLevel2Choice(String selectedDescription) {
-    final correctStep = level2Questions[currentQuestionIndex];
-    
-    if (selectedDescription == correctStep.description) {
-      score += 500;
-      if (currentQuestionIndex < level2Questions.length - 1) {
+      if (currentQuestionIndex < questions.length - 1) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Goed zo! Op naar de volgende ronde."),
+            backgroundColor: primaryColor,
+            duration: Duration(seconds: 1),
+          ),
+        );
         setState(() {
           currentQuestionIndex++;
-          _prepareLevel2Options();
+          _loadQuestion();
         });
       } else {
         stopwatch.stop();
         int timeTaken = stopwatch.elapsedMilliseconds;
+        int baseScore = widget.difficulty == "Makkelijk" ? 1000 : 2000;
         int speedBonus = (2000 - (timeTaken / 20).clamp(0, 2000)).toInt();
-        score += speedBonus;
+        score = baseScore + speedBonus;
         _saveScore();
         setState(() {
           isFinished = true;
         });
       }
     } else {
-      score = (score - 100).clamp(0, 99999);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Helaas, dat is niet de juiste omschrijving!"),
-          backgroundColor: Colors.red,
-          duration: Duration(milliseconds: 500),
+          content: Text("Nog niet de juiste volgorde, probeer het nog eens!"),
+          backgroundColor: accentColor,
         ),
       );
     }
@@ -189,6 +180,8 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
   Widget build(BuildContext context) {
     if (isFinished) return _buildFinishScreen();
 
+    final currentQuestion = questions[currentQuestionIndex];
+
     return Scaffold(
       backgroundColor: backgroundColor,
       appBar: AppBar(
@@ -202,203 +195,134 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: widget.difficulty == "Makkelijk" ? _buildLevel1() : _buildLevel2(),
-    );
-  }
-
-  Widget _buildLevel1() {
-    return Column(
-      children: [
-        // Notebook Header
-        Container(
-          width: double.infinity,
-          decoration: BoxDecoration(color: Colors.grey[200]),
-          child: Stack(
-            children: [
-              Column(
-                children: [
-                  _buildNotebookLine("Zet de fases van het ontwikkelingsproces van"),
-                  _buildNotebookLine("een geneesmiddel in de juiste volgorde!"),
-                  const SizedBox(height: 10),
-                ],
-              ),
-              Positioned(
-                left: 40,
-                top: 0,
-                bottom: 0,
-                child: Container(width: 2, color: accentColor.withOpacity(0.5)),
-              ),
-            ],
+      body: Column(
+        children: [
+          // Notebook Header
+          Container(
+            width: double.infinity,
+            decoration: BoxDecoration(color: Colors.grey[200]),
+            child: Stack(
+              children: [
+                Column(
+                  children: [
+                    _buildNotebookLine(currentQuestion.header1),
+                    _buildNotebookLine(currentQuestion.header2),
+                    const SizedBox(height: 10),
+                  ],
+                ),
+                Positioned(
+                  left: 40,
+                  top: 0,
+                  bottom: 0,
+                  child: Container(width: 2, color: accentColor.withOpacity(0.5)),
+                ),
+              ],
+            ),
           ),
-        ),
-        Container(
-          height: 20,
-          width: double.infinity,
-          color: Colors.grey[200],
-          child: CustomPaint(painter: ZigZagPainter(color: backgroundColor)),
-        ),
+          Container(
+            height: 20,
+            width: double.infinity,
+            color: Colors.grey[200],
+            child: CustomPaint(painter: ZigZagPainter(color: backgroundColor)),
+          ),
 
-        Expanded(
-          child: ReorderableListView(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-            onReorder: (oldIndex, newIndex) {
-              setState(() {
-                if (newIndex > oldIndex) newIndex -= 1;
-                final step = currentSteps.removeAt(oldIndex);
-                currentSteps.insert(newIndex, step);
-              });
-            },
-            children: [
-              for (int i = 0; i < currentSteps.length; i++)
-                Padding(
-                  key: ValueKey(currentSteps[i].correctOrder),
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          border: Border.all(color: primaryColor, width: 2),
-                          borderRadius: BorderRadius.circular(5),
-                        ),
-                        child: Center(
-                          child: Text(
-                            "${i + 1}",
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              color: primaryColor,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 15),
-                      Expanded(
-                        child: Container(
-                          height: 60,
+          if (widget.difficulty == "Gemiddeld")
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Text(
+                "Ronde ${currentQuestionIndex + 1} van ${questions.length}",
+                style: const TextStyle(fontWeight: FontWeight.bold, color: primaryColor),
+              ),
+            ),
+
+          Expanded(
+            child: ReorderableListView(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              onReorder: (oldIndex, newIndex) {
+                setState(() {
+                  if (newIndex > oldIndex) newIndex -= 1;
+                  final step = currentSteps.removeAt(oldIndex);
+                  currentSteps.insert(newIndex, step);
+                });
+              },
+              children: [
+                for (int i = 0; i < currentSteps.length; i++)
+                  Padding(
+                    key: ValueKey(currentSteps[i].title),
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 35,
+                          height: 35,
                           decoration: BoxDecoration(
                             border: Border.all(color: primaryColor, width: 2),
-                            borderRadius: BorderRadius.circular(10),
-                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(5),
                           ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            currentSteps[i].title,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: headingColor,
+                          child: Center(
+                            child: Text(
+                              "${i + 1}",
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: primaryColor,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        ),
-
-        Padding(
-          padding: const EdgeInsets.all(20.0),
-          child: ElevatedButton(
-            onPressed: _checkOrder,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: primaryColor,
-              minimumSize: const Size(double.infinity, 50),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-            ),
-            child: const Text(
-              "Controleer volgorde",
-              style: TextStyle(color: textColor, fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildLevel2() {
-    final currentStep = level2Questions[currentQuestionIndex];
-    return Column(
-      children: [
-        // Notebook Header
-        Container(
-          width: double.infinity,
-          decoration: BoxDecoration(color: Colors.grey[200]),
-          child: Stack(
-            children: [
-              Column(
-                children: [
-                  _buildNotebookLine("Kies de juiste omschrijving bij de fase:"),
-                  _buildNotebookLine("${currentStep.correctOrder}. ${currentStep.title}"),
-                  const SizedBox(height: 10),
-                ],
-              ),
-              Positioned(
-                left: 40,
-                top: 0,
-                bottom: 0,
-                child: Container(width: 2, color: accentColor.withOpacity(0.5)),
-              ),
-            ],
-          ),
-        ),
-        Container(
-          height: 20,
-          width: double.infinity,
-          color: Colors.grey[200],
-          child: CustomPaint(painter: ZigZagPainter(color: backgroundColor)),
-        ),
-
-        const SizedBox(height: 30),
-        
-        Expanded(
-          child: ListView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: 25),
-            itemCount: currentOptions.length,
-            itemBuilder: (context, index) {
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 20),
-                child: ElevatedButton(
-                  onPressed: () => _handleLevel2Choice(currentOptions[index]),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    side: const BorderSide(color: primaryColor, width: 2),
-                    padding: const EdgeInsets.all(20),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: primaryColor, width: 2),
+                              borderRadius: BorderRadius.circular(10),
+                              color: Colors.white,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.05),
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Text(
+                              currentSteps[i].title,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                                color: headingColor,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    elevation: 2,
                   ),
-                  child: Text(
-                    currentOptions[index],
-                    style: const TextStyle(
-                      color: headingColor,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-        
-        Padding(
-          padding: const EdgeInsets.only(bottom: 20),
-          child: Text(
-            "Vraag ${currentQuestionIndex + 1} van ${level2Questions.length}",
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: primaryColor,
+              ],
             ),
           ),
-        ),
-      ],
+
+          Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: ElevatedButton(
+              onPressed: _checkOrder,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: primaryColor,
+                minimumSize: const Size(double.infinity, 55),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                elevation: 3,
+              ),
+              child: const Text(
+                "Controleer volgorde",
+                style: TextStyle(color: textColor, fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -413,7 +337,8 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
       alignment: Alignment.bottomLeft,
       child: Text(
         text,
-        style: const TextStyle(fontSize: 16, color: headingColor),
+        style: const TextStyle(fontSize: 14, color: headingColor, fontWeight: FontWeight.w500),
+        overflow: TextOverflow.ellipsis,
       ),
     );
   }
@@ -425,7 +350,7 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.stars, color: Colors.orange, size: 100),
+            const Icon(Icons.stars, color: highlightColor, size: 100),
             const SizedBox(height: 20),
             const Text(
               "Goed gedaan!",
@@ -439,7 +364,6 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
             ),
             const SizedBox(height: 40),
             
-            // Volgende knop (alleen bij Makkelijk)
             if (widget.difficulty == "Makkelijk")
               Padding(
                 padding: const EdgeInsets.only(bottom: 15),
@@ -462,7 +386,7 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
                   ),
                   child: const Text(
                     "Volgende (Level 2)",
-                    style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: textColor, fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
@@ -470,13 +394,13 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
             ElevatedButton(
               onPressed: () => Navigator.pop(context),
               style: ElevatedButton.styleFrom(
-                backgroundColor: widget.difficulty == "Makkelijk" ? Colors.grey : primaryColor,
+                backgroundColor: contrastColor, // Blauwe knop
                 padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               ),
               child: const Text(
                 "Terug naar het menu",
-                style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                style: TextStyle(color: textColor, fontSize: 18, fontWeight: FontWeight.bold),
               ),
             ),
           ],
