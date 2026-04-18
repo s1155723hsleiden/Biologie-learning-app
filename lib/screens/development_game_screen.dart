@@ -97,7 +97,7 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
           header2: "Laboratorium onderzoek?",
           steps: [
             DevelopmentStep(
-              title: "Giftigheid: Vaststellen of de cellen blijven leven of dat de stof direct dodelijk is voor de celstructuur.",
+              title: "Cel testen: De werkzame stof toevoegen aan losse cellen in kweekschaaltjes om te zien of het de ziekte stop.",
               correctOrder: 1,
             ),
             DevelopmentStep(
@@ -105,7 +105,43 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
               correctOrder: 2,
             ),
             DevelopmentStep(
-              title: "Cel testen: De werkzame stof toevoegen aan losse cellen in kweekschaaltjes om te zien of het de ziekte stop.",
+              title: "Giftigheid: Vaststellen of de cellen blijven leven of dat de stof direct dodelijk is voor de celstructuur.",
+              correctOrder: 3,
+            ),
+          ],
+        ),
+        DevelopmentQuestion(
+          header1: "Welke stappen gebeuren er tijdens de vierde fase:",
+          header2: "(Pre) klinisch onderzoek?",
+          steps: [
+            DevelopmentStep(
+              title: "Complex testen: Het medicijn testen op proefdieren of geavanceerde orgaanmodellen om te zien hoe een heel lichaam reageert.",
+              correctOrder: 1,
+            ),
+            DevelopmentStep(
+              title: "Transport volgen: Onderzoeken of de stof via de bloedsomloop de juiste plek in het lichaam bereikt.",
+              correctOrder: 2,
+            ),
+            DevelopmentStep(
+              title: "Orgaan-check: Controleren of organen zoals de lever of nieren de stof veilig kunnen afbreken en uitscheiden.",
+              correctOrder: 3,
+            ),
+          ],
+        ),
+        DevelopmentQuestion(
+          header1: "Welke stappen gebeuren er tijdens de vijfde fase:",
+          header2: "Klinisch onderzoek?",
+          steps: [
+            DevelopmentStep(
+              title: "Veiligheid testen: Het middel voor het eerst geven aan een kleine groep gezonde vrijwilligers om te kijken naar bijwerkingen.",
+              correctOrder: 1,
+            ),
+            DevelopmentStep(
+              title: "Effectiviteit bewijzen: Het middel testen op een grote groep patiënten om te zien of de symptomen van de ziekte echt verminderen.",
+              correctOrder: 2,
+            ),
+            DevelopmentStep(
+              title: "Registratie: Alle wetenschappelijke argumenten verzamelen om te bewijzen dat het medicijn veilig en beter is dan wat we al hebben.",
               correctOrder: 3,
             ),
           ],
@@ -150,7 +186,7 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
         stopwatch.stop();
         int timeTaken = stopwatch.elapsedMilliseconds;
         int baseScore = widget.difficulty == "Makkelijk" ? 1000 : 2000;
-        int speedBonus = (2000 - (timeTaken / 20).clamp(0, 2000)).toInt();
+        int speedBonus = (3000 - (timeTaken / 20).clamp(0, 3000)).toInt();
         score = baseScore + speedBonus;
         _saveScore();
         setState(() {
@@ -346,65 +382,93 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
   Widget _buildFinishScreen() {
     return Scaffold(
       backgroundColor: backgroundColor,
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.stars, color: highlightColor, size: 100),
-            const SizedBox(height: 20),
-            const Text(
-              "Goed gedaan!",
-              style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: headingColor),
+      appBar: AppBar(
+        backgroundColor: secondaryColor,
+        elevation: 0,
+        title: Image.asset('assets/images/img_1.png', height: 40),
+        centerTitle: true,
+        automaticallyImplyLeading: false,
+      ),
+      body: Column(
+        children: [
+          // Notebook Header also on finish screen
+          Container(
+            width: double.infinity,
+            decoration: BoxDecoration(color: Colors.grey[200]),
+            child: Stack(
+              children: [
+                Column(
+                  children: [
+                    _buildNotebookLine("Gefeliciteerd!"),
+                    _buildNotebookLine("Je hebt $score punten behaald, echt super"),
+                    _buildNotebookLine("goed! Nu weet je hoe het ontwikkelproces van"),
+                    _buildNotebookLine("een geneesmiddel eruit ziet."),
+                    const SizedBox(height: 10),
+                  ],
+                ),
+                Positioned(
+                  left: 40,
+                  top: 0,
+                  bottom: 0,
+                  child: Container(width: 2, color: accentColor.withOpacity(0.5)),
+                ),
+              ],
             ),
-            const SizedBox(height: 10),
-            Text(
-              "Je hebt het level voltooid!\nScore: $score",
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 20, color: headingColor),
-            ),
-            const SizedBox(height: 40),
-            
-            if (widget.difficulty == "Makkelijk")
-              Padding(
-                padding: const EdgeInsets.only(bottom: 15),
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => DevelopmentGameScreen(
-                          difficulty: "Gemiddeld",
-                          roomId: widget.roomId,
-                        ),
+          ),
+          Container(
+            height: 20,
+            width: double.infinity,
+            color: Colors.grey[200],
+            child: CustomPaint(painter: ZigZagPainter(color: backgroundColor)),
+          ),
+
+          const Spacer(),
+          
+          // Volgende knop (alleen bij Makkelijk)
+          if (widget.difficulty == "Makkelijk")
+            Padding(
+              padding: const EdgeInsets.only(bottom: 15, left: 50, right: 50),
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => DevelopmentGameScreen(
+                        difficulty: "Gemiddeld",
+                        roomId: widget.roomId,
                       ),
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryColor,
-                    padding: const EdgeInsets.symmetric(horizontal: 60, vertical: 15),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                  ),
-                  child: const Text(
-                    "Volgende (Level 2)",
-                    style: TextStyle(color: textColor, fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
+                    ),
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primaryColor,
+                  minimumSize: const Size(double.infinity, 55),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                ),
+                child: const Text(
+                  "Volgende (Level 2)",
+                  style: TextStyle(color: textColor, fontSize: 18, fontWeight: FontWeight.bold),
                 ),
               ),
+            ),
 
-            ElevatedButton(
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 50),
+            child: ElevatedButton(
               onPressed: () => Navigator.pop(context),
               style: ElevatedButton.styleFrom(
                 backgroundColor: contrastColor, // Blauwe knop
-                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
+                minimumSize: const Size(double.infinity, 55),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               ),
               child: const Text(
-                "Terug naar het menu",
+                "Terug naar minigames",
                 style: TextStyle(color: textColor, fontSize: 18, fontWeight: FontWeight.bold),
               ),
             ),
-          ],
-        ),
+          ),
+          const Spacer(),
+        ],
       ),
     );
   }
