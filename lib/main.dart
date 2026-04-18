@@ -20,6 +20,10 @@ void main() async {
   };
 
   // Vang fouten op die buiten het Flutter framework vallen (asynchroon)
+  if (kDebugMode) {
+    await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(false);
+  }
+
   PlatformDispatcher.instance.onError = (error, stack) {
     FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
     return true;

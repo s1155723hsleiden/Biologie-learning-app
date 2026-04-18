@@ -180,7 +180,7 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
       if (currentQuestionIndex < questions.length - 1) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text("Goed zo! Op naar de volgende ronde."),
+            content: Text("Goed zo! Op naar de volgende ronde.", style: TextStyle(fontSize: 12)),
             backgroundColor: primaryColor,
             duration: Duration(seconds: 1),
           ),
@@ -203,7 +203,7 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Nog niet de juiste volgorde, probeer het nog eens!"),
+          content: Text("Nog niet de juiste volgorde, probeer het nog eens!", style: TextStyle(fontSize: 12)),
           backgroundColor: accentColor,
         ),
       );
@@ -241,19 +241,19 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
       appBar: AppBar(
         backgroundColor: secondaryColor,
         elevation: 0,
-        title: Image.asset('assets/images/header_logo.png', height: 40),
+        title: Image.asset('assets/images/header_logo.png', height: 35),
         centerTitle: true,
         automaticallyImplyLeading: false,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: textColor),
+          icon: const Icon(Icons.arrow_back_ios, color: textColor, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.pause, size: 30, color: textColor),
+            icon: const Icon(Icons.pause, size: 25, color: textColor),
             onPressed: _togglePause,
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 5),
         ],
       ),
       body: Stack(
@@ -270,7 +270,7 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
                       children: [
                         _buildNotebookLine(currentQuestion.header1),
                         _buildNotebookLine(currentQuestion.header2),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 5),
                       ],
                     ),
                     Positioned(
@@ -283,7 +283,7 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
                 ),
               ),
               Container(
-                height: 20,
+                height: 15,
                 width: double.infinity,
                 color: Colors.grey[200],
                 child: CustomPaint(painter: ZigZagPainter(color: backgroundColor)),
@@ -294,7 +294,7 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
                   padding: const EdgeInsets.only(top: 10),
                   child: Text(
                     "Ronde ${currentQuestionIndex + 1} van ${questions.length}",
-                    style: const TextStyle(fontWeight: FontWeight.bold, color: primaryColor),
+                    style: const TextStyle(fontWeight: FontWeight.bold, color: primaryColor, fontSize: 13),
                   ),
                 ),
 
@@ -312,13 +312,13 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
                     for (int i = 0; i < currentSteps.length; i++)
                       Padding(
                         key: ValueKey(currentSteps[i].title),
-                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        padding: const EdgeInsets.symmetric(vertical: 6),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Container(
-                              width: 35,
-                              height: 35,
+                              width: 30,
+                              height: 30,
                               decoration: BoxDecoration(
                                 border: Border.all(color: primaryColor, width: 2),
                                 borderRadius: BorderRadius.circular(5),
@@ -327,17 +327,17 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
                                 child: Text(
                                   "${i + 1}",
                                   style: const TextStyle(
-                                    fontSize: 18,
+                                    fontSize: 16,
                                     fontWeight: FontWeight.bold,
                                     color: primaryColor,
                                   ),
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: 10),
                             Expanded(
                               child: Container(
-                                padding: const EdgeInsets.all(12),
+                                padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
                                   border: Border.all(color: primaryColor, width: 2),
                                   borderRadius: BorderRadius.circular(10),
@@ -353,7 +353,7 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
                                 child: Text(
                                   currentSteps[i].title,
                                   style: const TextStyle(
-                                    fontSize: 15,
+                                    fontSize: 13,
                                     fontWeight: FontWeight.bold,
                                     color: headingColor,
                                   ),
@@ -374,13 +374,13 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
                   onPressed: _checkOrder,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: primaryColor,
-                    minimumSize: const Size(double.infinity, 55),
+                    minimumSize: const Size(double.infinity, 50),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
                     elevation: 3,
                   ),
                   child: const Text(
                     "Controleer volgorde",
-                    style: TextStyle(color: textColor, fontSize: 18, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: textColor, fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
@@ -398,44 +398,44 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
       color: Colors.black.withOpacity(0.5),
       child: Center(
         child: Container(
-          width: 300,
-          padding: const EdgeInsets.all(30),
+          width: 280,
+          padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: contrastColor, width: 5),
+            border: Border.all(color: contrastColor, width: 4),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               const Text(
                 "Pauzemenu",
-                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: headingColor),
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: headingColor),
               ),
-              const SizedBox(height: 30),
+              const SizedBox(height: 25),
               ElevatedButton(
                 onPressed: _togglePause,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: primaryColor,
-                  minimumSize: const Size(double.infinity, 50),
+                  minimumSize: const Size(double.infinity, 45),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
                 ),
                 child: const Text(
                   "Ga verder",
-                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
                 ),
               ),
-              const SizedBox(height: 15),
+              const SizedBox(height: 12),
               ElevatedButton(
                 onPressed: () => Navigator.pop(context),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: contrastColor,
-                  minimumSize: const Size(double.infinity, 50),
+                  minimumSize: const Size(double.infinity, 45),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
                 ),
                 child: const Text(
                   "Terug naar minigames",
-                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -448,16 +448,19 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
   Widget _buildNotebookLine(String text) {
     return Container(
       width: double.infinity,
-      height: 45,
+      height: 38,
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: contrastColor, width: 2)),
       ),
-      padding: const EdgeInsets.only(left: 50, bottom: 5),
+      padding: const EdgeInsets.only(left: 50, right: 10, bottom: 5),
       alignment: Alignment.bottomLeft,
-      child: Text(
-        text,
-        style: const TextStyle(fontSize: 14, color: headingColor, fontWeight: FontWeight.w500),
-        overflow: TextOverflow.ellipsis,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.bottomLeft,
+        child: Text(
+          text,
+          style: const TextStyle(fontSize: 12, color: headingColor, fontWeight: FontWeight.w500),
+        ),
       ),
     );
   }
@@ -468,7 +471,7 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
       appBar: AppBar(
         backgroundColor: secondaryColor,
         elevation: 0,
-        title: Image.asset('assets/images/header_logo.png', height: 40),
+        title: Image.asset('assets/images/header_logo.png', height: 35),
         centerTitle: true,
         automaticallyImplyLeading: false,
       ),
@@ -486,7 +489,7 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
                     _buildNotebookLine("Je hebt $score punten behaald, echt super"),
                     _buildNotebookLine("goed! Nu weet je hoe het ontwikkelproces van"),
                     _buildNotebookLine("een geneesmiddel eruit ziet."),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 5),
                   ],
                 ),
                 Positioned(
@@ -499,7 +502,7 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
             ),
           ),
           Container(
-            height: 20,
+            height: 15,
             width: double.infinity,
             color: Colors.grey[200],
             child: CustomPaint(painter: ZigZagPainter(color: backgroundColor)),
@@ -527,12 +530,12 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: primaryColor,
-                  minimumSize: const Size(double.infinity, 55),
+                  minimumSize: const Size(double.infinity, 50),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                 ),
                 child: const Text(
                   "Volgende (Level 2)",
-                  style: TextStyle(color: textColor, fontSize: 18, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: textColor, fontSize: 16, fontWeight: FontWeight.bold),
                 ),
               ),
             ),
@@ -543,12 +546,12 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
               onPressed: () => Navigator.pop(context),
               style: ElevatedButton.styleFrom(
                 backgroundColor: contrastColor, // Blauwe knop
-                minimumSize: const Size(double.infinity, 55),
+                minimumSize: const Size(double.infinity, 50),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               ),
               child: const Text(
                 "Terug naar minigames",
-                style: TextStyle(color: textColor, fontSize: 18, fontWeight: FontWeight.bold),
+                style: TextStyle(color: textColor, fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ),
           ),
