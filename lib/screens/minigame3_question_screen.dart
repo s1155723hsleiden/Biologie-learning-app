@@ -125,7 +125,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
       ],
     ),
     QuestionData(
-      question: "Welke manier van toedienen werkt het snelst?",
+      question: "Welke manier van het toedienen van medicatie werkt het snelst?",
       answers: [
         AnswerData(
           text: "Injectie",
@@ -151,7 +151,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
       ],
     ),
     QuestionData(
-      question: "Hoe wordt een medicijn vervoerd?",
+      question: "Hoe wordt een medicijn in het lichaam vervoerd?",
       answers: [
         AnswerData(
           text: "Bloed",
@@ -177,7 +177,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
       ],
     ),
     QuestionData(
-      question: "Komt elk medicijn overal?",
+      question: "Komt elk medicijn overal in het lichaam?",
       answers: [
         AnswerData(
           text: "Ja",
@@ -255,7 +255,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
       ],
     ),
     QuestionData(
-      question: "Wat gebeurt er met een medicijn?",
+      question: "Wat gebeurt er met een medicijn als het in het lichaam is?",
       answers: [
         AnswerData(
           text: "Het medicijn wordt sterker",
@@ -281,7 +281,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
       ],
     ),
     QuestionData(
-      question: "Waarom is afbraak belangrijk?",
+      question: "Waarom is afbraak van een medicijn belangrijk?",
       answers: [
         AnswerData(
           text: "Daardoor gaat het medicijn sneller werken",
@@ -307,7 +307,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
       ],
     ),
     QuestionData(
-      question: "Hoe verlaat een tablet meestal het lichaam?",
+      question: "Hoe verlaat een medicijn meestal het lichaam?",
       answers: [
         AnswerData(
           text: "Via zweet",
@@ -388,7 +388,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
       ],
     ),
     QuestionData(
-      question: "Waarom moet een medicijn eerst oplossen?",
+      question: "Waarom moet een medicijn in het lichaam eerst oplossen?",
       answers: [
         AnswerData(
           text: "Anders kan het niet door de darmwand",
@@ -414,7 +414,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
       ],
     ),
     QuestionData(
-      question: "Waarom werkt een injectie sneller?",
+      question: "Waarom werkt een injectie sneller dan bijvoorbeeld een pil?",
       answers: [
         AnswerData(
           text: "Omdat het direct in de bloedbaan komt",
@@ -570,7 +570,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
       ],
     ),
     QuestionData(
-      question: "Wat gebeurt er bij snelle afbraak?",
+      question: "Wat gebeurt er bij snelle afbraak van het medicijn?",
       answers: [
         AnswerData(
           text: "Het medicijn werkt langer",
@@ -596,7 +596,7 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
       ],
     ),
     QuestionData(
-      question: "Wat gebeurt er bij langzame uitscheiding?",
+      question: "Wat gebeurt er bij een langzame uitscheiding?",
       answers: [
         AnswerData(
           text: "Het medicijn verdwijnt sneller",
