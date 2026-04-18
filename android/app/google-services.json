@@ -1,0 +1,55 @@
+{
+  "project_info": {
+    "project_number": "34406822974",
+    "firebase_url": "https://uxademed1-default-rtdb.europe-west1.firebasedatabase.app",
+    "project_id": "uxademed1",
+    "storage_bucket": "uxademed1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:34406822974:android:b8eb832de751c46d060d6f",
+        "android_client_info": {
+          "package_name": "com.example.uxade_med1"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "34406822974-k45con6fujjl3mb400mhh5u44ei8imkc.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.uxade_med1",
+            "certificate_hash": "854b5016fb6b53cc6da92b3427092e1c41b41b57"
+          }
+        },
+        {
+          "client_id": "34406822974-ph95llh5n9785saksk2lp3vve96vhivk.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDZYFMmZHO8YoeMFOD9L6_ev6FOmowoF6Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "34406822974-ph95llh5n9785saksk2lp3vve96vhivk.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "34406822974-s9jlliosh6hv00r0kjo38728d66b6g1t.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.uxadeMed1"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

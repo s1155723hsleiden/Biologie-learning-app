@@ -26,15 +26,14 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
       MaterialPageRoute(
         builder: (_) => widget.gameId == 3
             ? Minigame3Screen(
-                difficulty:
-                    selectedLevel == 1 ? "Makkelijk" : "Gemiddeld",
-              )
+          difficulty:
+          selectedLevel == 1 ? "Makkelijk" : "Gemiddeld",
+        )
             : GameInstructionsScreen(
-                difficulty:
-                    selectedLevel == 1 ? "Makkelijk" : "Gemiddeld",
-                gameId: widget.gameId,
-                roomId: widget.roomId,
-              ),
+          difficulty:
+          selectedLevel == 1 ? "Makkelijk" : "Gemiddeld",
+          gameId: widget.gameId,
+        ),
       ),
     );
   }
@@ -46,11 +45,11 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
           "title": "Medicijn Match",
           "subtitle": "Sorteer het juiste geneesmiddel",
           "description":
-              "Sleep elk medicijn naar de juiste categorie: biologisch, chemisch of alternatief.",
+          "Sleep elk medicijn naar de juiste categorie: biologisch, chemisch of alternatief.",
           "explanation":
-              "Biologische geneesmiddelen worden gemaakt met behulp van levende cellen.\n\n"
-                  "Chemische geneesmiddelen worden volledig in het lab gemaakt.\n\n"
-                  "Alternatieve middelen zijn vaak natuurlijk en minder onderzocht.",
+          "Biologische geneesmiddelen worden gemaakt met behulp van levende cellen.\n\n"
+              "Chemische geneesmiddelen worden volledig in het lab gemaakt.\n\n"
+              "Alternatieve middelen zijn vaak natuurlijk en minder onderzocht.",
           "image": "assets/images/pill.png",
         };
       case 2:
@@ -58,7 +57,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
           "title": "Ontwikkelingsproces",
           "subtitle": "Van medicijn tot werking",
           "description":
-              "Ontdek hoe een medicijn zich ontwikkelt!",
+          "Ontdek hoe een medicijn zich ontwikkelt!",
           "explanation": "Hier komt uitleg voor game 2...",
           "image": "assets/images/pill.png",
         };
@@ -67,9 +66,9 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
           "title": "Route door het lichaam",
           "subtitle": "Volg het pad",
           "description":
-              "Volg de route die een medicijn aflegt door het lichaam!",
+          "Volg de route die een medicijn aflegt door het lichaam!",
           "explanation":
-              "Begeleid het medicijn door opname, transport en uitscheiding.",
+          "Begeleid het medicijn door opname, transport en uitscheiding.",
           "image": "assets/images/tablet.png",
         };
       default:
@@ -94,7 +93,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
         elevation: 0,
         leading: IconButton(
           icon:
-              const Icon(Icons.arrow_back_ios, color: Colors.white),
+          const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
         title: Image.asset(
@@ -183,13 +182,13 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
             /// START BUTTON
             Padding(
               padding:
-                  const EdgeInsets.symmetric(horizontal: 50),
+              const EdgeInsets.symmetric(horizontal: 50),
               child: ElevatedButton(
                 onPressed: _startGame,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: secondaryColor,
                   minimumSize:
-                      const Size(double.infinity, 50),
+                  const Size(double.infinity, 50),
                 ),
                 child: const Text(
                   "Start Minigame",
