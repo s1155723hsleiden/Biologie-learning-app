@@ -94,7 +94,7 @@ class _HomePageState extends State<HomePage> {
     ),
     Medicine(
       name: "Diclofenac",
-      description: "Een pil of gel tegen gewrichtspijn of een dikke enkel. Dit middel is bedacht om heel gericht een ontstekingseiwit (enzym) te blokkeren.",
+      description: "Een pil or gel tegen gewrichtspijn of een dikke enkel. Dit middel is bedacht om heel gericht een ontstekingseiwit (enzym) te blokkeren.",
       imagePath: 'assets/images/diclo.png',
       category: 'Chem',
       explanationCorrect: "Diclofenac wordt beschouwd als een chemisch geneesmiddel (synthetisch) omdat het een stof is die volledig in een laboratorium is ontwikkeld en geproduceerd via chemische synthese.",
@@ -128,7 +128,7 @@ class _HomePageState extends State<HomePage> {
     Medicine(
       name: "Arnica zalf",
       description: "Een zalf op basis van een bergplant die zou helpen bij blauwe plekken en spierpijn. De werking is niet officieel bewezen.",
-      imagePath: 'assets/images/arnica.png',
+      imagePath: 'assets/images/img_6.png',
       category: 'Alt',
       explanationCorrect: "Arnica is een bekend voorbeeld van een homeopathisch of kruidenmiddel. Omdat de werking niet volgens de officiële regels is aangetoond, is het een alternatief middel.",
       explanationWrongBio: "Dit is een direct extract van een plant, er komt geen ingewikkelde biotechnologie aan te pas.",
@@ -141,7 +141,7 @@ class _HomePageState extends State<HomePage> {
       imagePath: 'assets/images/img_7.png',
       category: 'Chem',
       explanationCorrect: "Helemaal goed! Celecoxib is een 'small molecule' die volledig chemisch is ontworpen om heel precies te passen op een enzym.",
-      explanationWrongBio: "Hoewel het heel specifiek werkt, is het een chemische stof en geen product van levende cellen.",
+      explanationWrongBio: "Hoewel het heel specifiek werkt, is het een chemische stof and geen product van levende cellen.",
       explanationWrongChem: "Correct!",
       explanationWrongAlt: "Dit is een officieel geregistreerd medicijn dat uitgebreid is getest in laboratoria.",
     ),
@@ -167,12 +167,12 @@ class _HomePageState extends State<HomePage> {
     ),
     Medicine(
       name: "Etanercept",
-      description: "Dit medicijn tegen rugontstekingen is zo gevoelig dat de moleculen hun vorm verliezen en onbruikbaar worden als ze niet ijskoud worden bewaard.",
+      description: "Dit medicijn tegen rugontstekingen is zo gevoelig dat de moleculen hun vorm verliezen and onbruikbaar worden als ze niet ijskoud worden bewaard.",
       imagePath: 'assets/images/img_10.png',
       category: 'Bio',
       explanationCorrect: "Dit is een fusie-eiwit. Eiwitten hebben een zeer specifieke 3D-bouw die cruciaal is voor hun werking; bij warmte gaan ze denatureren (kapot). Alleen levende cellen kunnen zulke ingewikkelde vormen 'vouwen'.",
       explanationWrongBio: "Correct!",
-      explanationWrongChem: "Dit middel is niet door levende cellen gemaakt en is ook geen onbewezen natuurproduct. Het is in een laboratorium ontworpen en de werking is wetenschappelijk aangetoond.",
+      explanationWrongChem: "Dit middel is niet door levende cellen gemaakt and is ook geen onbewezen natuurproduct. Het is in een laboratorium ontworpen and de werking is wetenschappelijk aangetoond.",
       explanationWrongAlt: "Jammer! Hoewel het uit de natuur komt, is het geen officieel geregistreerd medicijn. Er is geen hard wetenschappelijk bewijs dat dit middel de ziekte echt geneest of remt.",
     ),
     Medicine(
@@ -229,7 +229,7 @@ class _HomePageState extends State<HomePage> {
 
   void _saveProgress() async {
     if (score > 0) {
-      await _leaderboardService.saveHighScore(score);
+      await _leaderboardService.saveHighScore(score, game: "Medicijn Match");
       if (widget.roomId != null) {
         await _roomService.updateScore(widget.roomId!, score);
       }

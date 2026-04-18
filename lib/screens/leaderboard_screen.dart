@@ -16,6 +16,7 @@ class LeaderboardScreen extends StatefulWidget {
 
 class _LeaderboardScreenState extends State<LeaderboardScreen> {
   bool _isGlobal = true;
+  String _selectedGame = 'Algemeen'; // 'Algemeen', 'Medicijn Match', 'Ontwikkeling', 'Route'
 
   // Haal de Room ID op via een Future, zodat we altijd de actuele data hebben
   Future<String?> _getRoomId() async {
@@ -36,29 +37,49 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             Container(
               color: secondaryColor,
               padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
-              child: Row(
+              child: Column(
                 children: [
-                  Expanded(
-                    child: ChoiceChip(
-                      label: const Center(child: Text("Globaal")),
-                      selected: _isGlobal,
-                      onSelected: (selected) {
-                        setState(() => _isGlobal = true);
-                      },
-                      selectedColor: primaryColor,
-                      labelStyle: TextStyle(color: _isGlobal ? Colors.white : Colors.black),
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ChoiceChip(
+                          label: const Center(child: Text("Globaal")),
+                          selected: _isGlobal,
+                          onSelected: (selected) {
+                            setState(() => _isGlobal = true);
+                          },
+                          selectedColor: primaryColor,
+                          labelStyle: TextStyle(color: _isGlobal ? Colors.white : Colors.black),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: ChoiceChip(
+                          label: const Center(child: Text("Mijn Room")),
+                          selected: !_isGlobal,
+                          onSelected: (selected) {
+                            setState(() => _isGlobal = false);
+                          },
+                          selectedColor: primaryColor,
+                          labelStyle: TextStyle(color: !_isGlobal ? Colors.white : Colors.black),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: ChoiceChip(
-                      label: const Center(child: Text("My Room")),
-                      selected: !_isGlobal,
-                      onSelected: (selected) {
-                        setState(() => _isGlobal = false);
-                      },
-                      selectedColor: primaryColor,
-                      labelStyle: TextStyle(color: !_isGlobal ? Colors.white : Colors.black),
+                  const SizedBox(height: 10),
+                  // Game Filter
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        _gameFilterChip("Algemeen"),
+                        const SizedBox(width: 8),
+                        _gameFilterChip("Medicijn Match"),
+                        const SizedBox(width: 8),
+                        _gameFilterChip("Ontwikkeling"),
+                        const SizedBox(width: 8),
+                        _gameFilterChip("Route"),
+                      ],
                     ),
                   ),
                 ],
@@ -100,7 +121,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
             Expanded(
               child: _isGlobal
-                  ? _buildLeaderboardStream(LeaderboardService().getTopScores())
+                  ? _buildLeaderboardStream(LeaderboardService().getTopScores(game: _selectedGame))
                   : (currentRoomId != null
                       ? _buildLeaderboardStream(RoomService().playersStream(currentRoomId))
                       : _buildJoinRoomState()),
@@ -108,6 +129,20 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
           ],
         );
       },
+    );
+  }
+
+  Widget _gameFilterChip(String game) {
+    final isSelected = _selectedGame == game;
+    return ChoiceChip(
+      label: Text(game, style: const TextStyle(fontSize: 12)),
+      selected: isSelected,
+      onSelected: (selected) {
+        if (selected) setState(() => _selectedGame = game);
+      },
+      selectedColor: highlightColor,
+      backgroundColor: Colors.white,
+      labelStyle: TextStyle(color: isSelected ? Colors.black : Colors.black54),
     );
   }
 
@@ -153,10 +188,13 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                   if (rank == 2) gradient = const [Color(0xFFBDC3C7), Color(0xFF2C3E50)];
                   if (rank == 3) gradient = const [Color(0xFF804A00), Color(0xFF3B240B)];
 
+                  // Score bepalen op basis van geselecteerde game
+                  int displayScore = _getRawScore(data);
+
                   return _buildLeaderboardItem(
                     rank,
                     data['username'] ?? data['nickname'] ?? "Onbekend",
-                    data['score'] ?? 0,
+                    displayScore,
                     gradient,
                     photoId,
                   );
@@ -167,6 +205,18 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         );
       },
     );
+  }
+
+  int _getRawScore(Map<String, dynamic> data) {
+    if (_selectedGame == 'Algemeen') {
+      return data['score'] ?? 0;
+    } else {
+      final scores = data['scores'];
+      if (scores != null && scores is Map) {
+        return scores[_selectedGame] ?? 0;
+      }
+      return 0;
+    }
   }
 
   Widget _buildJoinRoomState() {
@@ -234,7 +284,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 _podiumPillar(
                   height: 100,
                   rank: "2",
-                  label: second['score']?.toString() ?? "-",
+                  label: _getDisplayScore(second),
                   name: second['username'] ?? second['nickname'] ?? "",
                   photoId: second['photoId'] ?? (2 % 32) + 1,
                 ),
@@ -244,7 +294,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 _podiumPillar(
                   height: 140,
                   rank: "1",
-                  label: first['score']?.toString() ?? "-",
+                  label: _getDisplayScore(first),
                   name: first['username'] ?? first['nickname'] ?? "",
                   hasCrown: true,
                   photoId: first['photoId'] ?? (1 % 32) + 1,
@@ -254,7 +304,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 _podiumPillar(
                   height: 80,
                   rank: "3",
-                  label: third['score']?.toString() ?? "-",
+                  label: _getDisplayScore(third),
                   name: third['username'] ?? third['nickname'] ?? "",
                   photoId: third['photoId'] ?? (3 % 32) + 1,
                 ),
@@ -264,6 +314,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         ],
       ),
     );
+  }
+
+  String _getDisplayScore(Map<String, dynamic> data) {
+    return _getRawScore(data).toString();
   }
 
   Widget _podiumPillar({

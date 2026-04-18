@@ -206,7 +206,7 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
 
   void _saveScore() async {
     if (score > 0) {
-      await _leaderboardService.saveHighScore(score);
+      await _leaderboardService.saveHighScore(score, game: "Ontwikkeling");
       if (widget.roomId != null) {
         await _roomService.updateScore(widget.roomId!, score);
       }
