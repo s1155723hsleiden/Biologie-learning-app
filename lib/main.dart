@@ -14,20 +14,23 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  // Geef alle onafgehandelde framework-fouten door aan Crashlytics
-  FlutterError.onError = (errorDetails) {
-    FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
-  };
+  // Crashlytics is niet ondersteund op Web, dit voorkomt de 'pluginConstants' error
+  if (!kIsWeb) {
+    // Geef alle onafgehandelde framework-fouten door aan Crashlytics
+    FlutterError.onError = (errorDetails) {
+      FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
+    };
 
-  // Vang fouten op die buiten het Flutter framework vallen (asynchroon)
-  if (kDebugMode) {
-    await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(false);
+    // Vang fouten op die buiten het Flutter framework vallen (asynchroon)
+    if (kDebugMode) {
+      await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(false);
+    }
+
+    PlatformDispatcher.instance.onError = (error, stack) {
+      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      return true;
+    };
   }
-
-  PlatformDispatcher.instance.onError = (error, stack) {
-    FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-    return true;
-  };
 
   final prefs = await SharedPreferences.getInstance();
   final String? username = prefs.getString('username');
@@ -43,9 +46,10 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+      ),
       home: isLoggedIn ? const MainLayout() : const LoginScreen(),
     );
   }
-
-
 }
