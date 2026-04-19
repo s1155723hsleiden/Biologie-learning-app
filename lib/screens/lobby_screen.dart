@@ -124,7 +124,7 @@ class _LobbyContentState extends State<LobbyContent> {
                       MaterialPageRoute(
                         builder: (_) => DifficultyScreen(
                           gameId: 1,
-                          roomId: widget.roomId, // ✅ roomId toegevoegd
+                          roomId: widget.roomId,
                         ),
                       ),
                     ).then((_) {
@@ -188,7 +188,7 @@ class _LobbyContentState extends State<LobbyContent> {
                         leading: CircleAvatar(
                           backgroundColor: Colors.transparent,
                           backgroundImage: AssetImage(
-                            'assets/images/profile${data['photoId'] ?? 1}.png',
+                            'assets/images/profiel/profile${data['photoId'] ?? 1}.png',
                           ),
                         ),
                         title: Text(

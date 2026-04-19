@@ -55,7 +55,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: ChoiceChip(
-                          label: const Center(child: Text("My Room")),
+                          label: const Center(child: Text("Mijn Room")),
                           selected: !_isGlobal,
                           onSelected: (selected) {
                             setState(() => _isGlobal = false);
