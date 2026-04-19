@@ -168,7 +168,7 @@ class _HomePageState extends State<HomePage> {
     Medicine(
       name: "Etanercept",
       description: "Dit medicijn tegen rugontstekingen is zo gevoelig dat de moleculen hun vorm verliezen en onbruikbaar worden als ze niet ijskoud worden bewaard.",
-      imagePath: 'assets/images/minigame1/pill.png',
+      imagePath: 'assets/images/minigame1/recept.png',
       category: 'Bio',
       explanationCorrect: "Dit is een fusie-eiwit. Eiwitten hebben een zeer specifieke 3D-bouw die cruciaal is voor hun werking; bij warmte gaan ze denatureren (kapot). Alleen levende cellen kunnen zulke ingewikkelde vormen 'vouwen'.",
       explanationWrongBio: "Correct!",
