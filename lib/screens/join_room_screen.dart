@@ -34,7 +34,6 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
       
       await _roomService.joinRoom(cleanId, nickname);
       
-      // ✅ Sla de Room ID op voor het scorebord
       await prefs.setString('current_room_id', cleanId);
 
       if (!mounted) return;

@@ -26,14 +26,14 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
       MaterialPageRoute(
         builder: (_) => widget.gameId == 3
             ? Minigame3Screen(
-          difficulty:
-          selectedLevel == 1 ? "Makkelijk" : "Gemiddeld",
-        )
+                difficulty: selectedLevel == 1 ? "Makkelijk" : "Gemiddeld",
+                roomId: widget.roomId,
+              )
             : GameInstructionsScreen(
-          difficulty:
-          selectedLevel == 1 ? "Makkelijk" : "Gemiddeld",
-          gameId: widget.gameId,
-        ),
+                difficulty: selectedLevel == 1 ? "Makkelijk" : "Gemiddeld",
+                gameId: widget.gameId,
+                roomId: widget.roomId,
+              ),
       ),
     );
   }
@@ -45,9 +45,9 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
           "title": "Medicijn Match",
           "subtitle": "Sorteer het juiste geneesmiddel",
           "description":
-          "Sleep elk medicijn naar de juiste categorie: biologisch, chemisch of alternatief.",
+              "Sleep elk medicijn naar de juiste categorie: biologisch, chemisch of alternatief.",
           "explanation":
-          "Biologische geneesmiddelen worden gemaakt met behulp van levende cellen.\n\n"
+              "Biologische geneesmiddelen worden gemaakt met behulp van levende cellen.\n\n"
               "Chemische geneesmiddelen worden volledig in het lab gemaakt.\n\n"
               "Alternatieve middelen zijn vaak natuurlijk en minder onderzocht.",
           "image": "assets/images/minigame1/pill.png",
@@ -56,8 +56,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
         return {
           "title": "Ontwikkelingsproces",
           "subtitle": "Van medicijn tot werking",
-          "description":
-          "Ontdek hoe een medicijn zich ontwikkelt!",
+          "description": "Ontdek hoe een medicijn zich ontwikkelt!",
           "explanation": "Hier komt uitleg voor game 2...",
           "image": "assets/images/minigame1/pill.png",
         };
@@ -65,10 +64,8 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
         return {
           "title": "Route door het lichaam",
           "subtitle": "Volg het pad",
-          "description":
-          "Volg de route die een medicijn aflegt door het lichaam!",
-          "explanation":
-          "Begeleid het medicijn door opname, transport en uitscheiding.",
+          "description": "Volg de route die een medicijn aflegt door het lichaam!",
+          "explanation": "Begeleid het medicijn door opname, transport en uitscheiding.",
           "image": "assets/images/tablet.png",
         };
       default:
@@ -92,13 +89,12 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
         backgroundColor: secondaryColor,
         elevation: 0,
         leading: IconButton(
-          icon:
-          const Icon(Icons.arrow_back_ios, color: textColor),
+          icon: const Icon(Icons.arrow_back_ios, color: textColor, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         title: Image.asset(
           'assets/images/header_logo.png',
-          height: 40,
+          height: 35,
         ),
         centerTitle: true,
       ),
@@ -115,9 +111,9 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
               ),
               child: Column(
                 children: [
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 15),
 
-                  Image.asset(gameData["image"]!, height: 80),
+                  Image.asset(gameData["image"]!, height: 70),
 
                   const SizedBox(height: 10),
 
@@ -126,36 +122,35 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
                     style: const TextStyle(
                       color: textColor,
                       fontWeight: FontWeight.bold,
-                      fontSize: 16,
+                      fontSize: 14,
                     ),
                   ),
 
                   const Divider(color: Colors.white),
 
                   Padding(
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
                     child: Column(
                       children: [
                         Text(
                           gameData["subtitle"]!,
                           style: const TextStyle(
                             color: textColor,
-                            fontSize: 18,
+                            fontSize: 15,
                             fontWeight: FontWeight.bold,
                           ),
                           textAlign: TextAlign.center,
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 8),
                         Text(
                           gameData["description"]!,
-                          style: const TextStyle(color: textColor, fontSize: 14),
+                          style: const TextStyle(color: textColor, fontSize: 12),
                           textAlign: TextAlign.center,
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 8),
                         Text(
                           gameData["explanation"]!,
-                          style: const TextStyle(
-                              color: Colors.white70, fontSize: 14),
+                          style: const TextStyle(color: Colors.white70, fontSize: 12),
                           textAlign: TextAlign.center,
                         ),
                       ],
@@ -165,28 +160,52 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
               ),
             ),
 
-            const SizedBox(height: 30),
+            const SizedBox(height: 25),
 
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 _levelButton(1, 'assets/images/niveau1_voetjes.png'),
-                const SizedBox(width: 20),
+                const SizedBox(width: 15),
                 _levelButton(2, 'assets/images/niveau2_voetjes.png'),
               ],
             ),
 
-            const SizedBox(height: 30),
+            const SizedBox(height: 15),
+
+            // NOTICE (Disclaimer) - requested to be here when in a room
+            if (widget.roomId != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 40),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.report_problem, color: Colors.orange, size: 14),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        "Let op! Level 2 gaat dieper in op de stof!",
+                        style: TextStyle(
+                          color: Colors.orange.shade800,
+                          fontSize: 10,
+                          fontStyle: FontStyle.italic,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+            const SizedBox(height: 20),
 
             Padding(
-              padding:
-              const EdgeInsets.symmetric(horizontal: 50),
+              padding: const EdgeInsets.symmetric(horizontal: 50),
               child: ElevatedButton(
                 onPressed: _startGame,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: primaryColor,
-                  minimumSize:
-                  const Size(double.infinity, 50),
+                  minimumSize: const Size(double.infinity, 50),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(15),
                   ),
@@ -219,12 +238,9 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
         });
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(
-            horizontal: 20, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected
-              ? primaryColor
-              : primaryColor.withOpacity(0.7),
+          color: isSelected ? primaryColor : primaryColor.withOpacity(0.7),
           borderRadius: BorderRadius.circular(12),
           boxShadow: isSelected
               ? [
@@ -243,10 +259,11 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
               style: const TextStyle(
                 color: textColor,
                 fontWeight: FontWeight.bold,
+                fontSize: 12,
               ),
             ),
             const SizedBox(width: 8),
-            Image.asset(imagePath, height: 25),
+            Image.asset(imagePath, height: 20),
           ],
         ),
       ),

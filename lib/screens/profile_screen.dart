@@ -51,7 +51,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // VERVANG DE ICON DOOR JE EIGEN PROFIELFOTO
               CircleAvatar(
                 radius: 60, // Iets groter gemaakt voor een mooie look
                 backgroundColor: Colors.transparent,
