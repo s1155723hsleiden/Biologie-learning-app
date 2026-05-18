@@ -314,10 +314,10 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
           feedbackSub: "",
         ),
         AnswerData(
-          text: "Voorkomt ophoping in het lichaam",
+          text: "Maakt medicijn onwerkbaar en makkelijker uit te scheiden",
           isCorrect: true,
           feedbackTitle: "Correct!",
-          feedbackBody: "Door afbraak wordt voorkomen dat het medicijn zich ophoopt and schadelijk wordt.",
+          feedbackBody: "Afbraak deactiveert het medicijn en zorgt dat het lichaam het makkelijker kwijt kan.",
           feedbackSub: "Het lichaam houdt controle...",
         ),
       ],
