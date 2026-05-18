@@ -117,7 +117,7 @@ class _HomePageState extends State<HomePage> {
   final List<Medicine> _mediumMedicines = [
     Medicine(
       name: "Methotrexaat",
-      description: "Dit medicijn remt de snelle celdeling en onderdrukt de afweer. Het wordt vaak gebruikt bij ernstige reuma of darmontstekingen.",
+      description: "Een pil of injectie (klein molecuul) die de snelle celdeling remt en de afweer onderdrukt bij ernstige reuma of darmontstekingen.",
       imagePath: 'assets/images/minigame1/methot.png',
       category: 'Chem',
       explanationCorrect: "Helemaal goed! Methotrexaat is inderdaad een chemisch (synthetisch) geneesmiddel.",
@@ -137,7 +137,7 @@ class _HomePageState extends State<HomePage> {
     ),
     Medicine(
       name: "Celecoxib",
-      description: "Een moderne pijnstiller die heel gericht één specifiek enzym blokkeert om pijn en zwelling te verminderen zonder de maag te veel te belasten.",
+      description: "Een moderne pijnstiller in pilvorm met een specifiek ontworpen molecuul dat heel gericht één enzym blokkeert om pijn en zwelling te verminderen.",
       imagePath: 'assets/images/minigame1/celec.png',
       category: 'Chem',
       explanationCorrect: "Helemaal goed! Celecoxib is een 'small molecule' die volledig chemisch is ontworpen om heel precies te passen op een enzym.",
@@ -146,8 +146,8 @@ class _HomePageState extends State<HomePage> {
       explanationWrongAlt: "Dit is een officieel geregistreerd medicijn dat uitgebreid is getest in laboratoria.",
     ),
     Medicine(
-      name: "Gember capsules",
-      description: "Concentraat van gemberwortel dat wordt gebruikt tegen misselijkheid en gewrichtspijn. Het wordt gezien als een natuurlijk supplement.",
+      name: "Gedroogd gemberpoeder",
+      description: "Gedroogd gemberpoeder van gemberwortel dat gebruikt wordt tegen misselijkheid en gewrichtspijn. Het wordt gezien als een natuurlijk supplement.",
       imagePath: 'assets/images/minigame1/gember.png',
       category: 'Alt',
       explanationCorrect: "Gember is een natuurproduct. In de vorm van supplementen valt het onder de alternatieve middelen omdat de medische werking niet officieel is vastgesteld.",
@@ -157,7 +157,7 @@ class _HomePageState extends State<HomePage> {
     ),
     Medicine(
       name: "Sulfasalazine",
-      description: "Een klassiek medicijn dat al lang wordt gebruikt bij darmontstekingen. Het is een combinatie van twee chemische stoffen die in de darm vrijkomen.",
+      description: "Een tablet (molecuul) die al lang wordt gebruikt bij darmontstekingen en in de darm uiteenvalt in twee werkzame stoffen.",
       imagePath: 'assets/images/minigame1/sulfas.png',
       category: 'Chem',
       explanationCorrect: "Sulfasalazine is een traditioneel chemisch medicijn, opgebouwd uit synthetische moleculen.",
