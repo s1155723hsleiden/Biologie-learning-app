@@ -89,6 +89,8 @@ class RoomService {
       'joinedAt': FieldValue.serverTimestamp(),
       'uid': user.uid,
       'photoId': photoId,
+      'lastCompletedGameId': 0,
+      'lastCompletedLevel': 0,
     });
   }
 
@@ -120,6 +122,16 @@ class RoomService {
         .snapshots();
   }
 
+  Stream<DocumentSnapshot> playerStream(String roomId) {
+    final user = _auth.currentUser;
+    return _firestore
+        .collection('rooms')
+        .doc(roomId.trim().toUpperCase())
+        .collection('players')
+        .doc(user!.uid)
+        .snapshots();
+  }
+
   Future<void> startGame(String roomId) async {
     await _firestore
         .collection('rooms')
@@ -141,18 +153,27 @@ class RoomService {
     });
   }
 
-  Future<void> updateScore(String roomId, int score) async {
+  Future<void> updateScore(String roomId, int score, {int? gameId, int? level}) async {
     final user = _auth.currentUser;
     if (user == null) return;
+
+    final Map<String, dynamic> updates = {
+      'score': FieldValue.increment(score),
+    };
+
+    if (gameId != null) {
+      updates['lastCompletedGameId'] = gameId;
+    }
+    if (level != null) {
+      updates['lastCompletedLevel'] = level;
+    }
 
     await _firestore
         .collection('rooms')
         .doc(roomId.trim().toUpperCase())
         .collection('players')
         .doc(user.uid)
-        .update({
-      'score': score,
-    });
+        .update(updates);
   }
 
   Stream<DocumentSnapshot> roomStream(String roomId) {

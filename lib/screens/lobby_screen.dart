@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../services/room_service.dart';
 import '../const.dart';
 import 'difficulty_screen.dart';
+import 'profile_screen.dart';
 
 class RoomLobbyScreen extends StatelessWidget {
   final String roomId;
@@ -18,11 +19,54 @@ class RoomLobbyScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text("Lobby", style: TextStyle(color: textColor)),
         backgroundColor: secondaryColor,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: textColor),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+        iconTheme: const IconThemeData(color: textColor),
         centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.person, color: textColor),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const ProfileScreen()),
+              );
+            },
+          ),
+        ],
+      ),
+      drawer: Drawer(
+        backgroundColor: backgroundColor,
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            DrawerHeader(
+              decoration: const BoxDecoration(
+                color: secondaryColor,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Image.asset('assets/images/header_logo.png', height: 40),
+                  const SizedBox(height: 10),
+                  const Text(
+                    "Menu",
+                    style: TextStyle(color: textColor, fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.person, color: headingColor),
+              title: const Text("Mijn Profiel", style: TextStyle(color: headingColor)),
+              onTap: () {
+                Navigator.pop(context); // Sluit drawer
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const ProfileScreen()),
+                );
+              },
+            ),
+          ],
+        ),
       ),
       body: LobbyContent(roomId: roomId, roomService: roomService),
     );
@@ -87,13 +131,14 @@ class _LobbyContentState extends State<LobbyContent> {
     }
   }
 
-  void _navigateToGame() {
+  void _navigateToGame(int gameId, int level) {
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => DifficultyScreen(
-          gameId: 1,
+          gameId: gameId,
           roomId: widget.roomId,
+          forcedLevel: level,
         ),
       ),
     );
@@ -172,94 +217,105 @@ class _LobbyContentState extends State<LobbyContent> {
         ),
         StreamBuilder<DocumentSnapshot>(
           stream: _service.roomStream(widget.roomId),
-          builder: (context, snapshot) {
-            if (!snapshot.hasData || !snapshot.data!.exists) return const SizedBox();
-            final roomData = snapshot.data!.data() as Map<String, dynamic>;
+          builder: (context, roomSnapshot) {
+            if (!roomSnapshot.hasData || !roomSnapshot.data!.exists) return const SizedBox();
+            final roomData = roomSnapshot.data!.data() as Map<String, dynamic>;
             final isHost = roomData['hostId'] == currentUser?.uid;
             final gameState = roomData['gameState'];
 
-            return Padding(
-              padding: EdgeInsets.fromLTRB(20.0, 10.0, 20.0, widget.isEmbedded ? 20.0 : 40.0),
-              child: Column(
-                children: [
-                  if (gameState == 'playing')
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: 10),
-                      child: Text(
-                        "Game is momenteel bezig...",
-                        style: TextStyle(color: Colors.orange, fontWeight: FontWeight.bold),
-                      ),
-                    ),
+            return StreamBuilder<DocumentSnapshot>(
+              stream: _service.playerStream(widget.roomId),
+              builder: (context, playerSnapshot) {
+                int lastGame = 0;
+                int lastLevel = 0;
+                if (playerSnapshot.hasData && playerSnapshot.data!.exists) {
+                  final playerData = playerSnapshot.data!.data() as Map<String, dynamic>;
+                  lastGame = playerData['lastCompletedGameId'] ?? 0;
+                  lastLevel = playerData['lastCompletedLevel'] ?? 0;
+                }
 
-                  if (isHost) ...[
-                    if (gameState != 'playing')
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: primaryColor,
-                          minimumSize: const Size(double.infinity, 50),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(15),
+                int nextGameId;
+                int nextLevel;
+
+                if (lastGame == 0) {
+                  nextGameId = 1;
+                  nextLevel = 1;
+                } else if (lastLevel == 1) {
+                  nextGameId = lastGame;
+                  nextLevel = 2;
+                } else {
+                  nextGameId = lastGame + 1;
+                  nextLevel = 1;
+                }
+
+                return Padding(
+                  padding: EdgeInsets.fromLTRB(20.0, 10.0, 20.0, widget.isEmbedded ? 20.0 : 40.0),
+                  child: Column(
+                    children: [
+                      if (gameState == 'playing')
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Text(
+                            nextGameId > 3 
+                              ? "Je hebt alle games voltooid!" 
+                              : "Game is momenteel bezig...",
+                            style: const TextStyle(color: Colors.orange, fontWeight: FontWeight.bold),
                           ),
                         ),
-                        onPressed: () {
-                          _service.startGame(widget.roomId);
-                        },
-                        child: const Text(
-                          "START GAME VOOR IEDEREEN",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+
+                      if (isHost) ...[
+                        if (gameState != 'playing')
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: primaryColor,
+                              minimumSize: const Size(double.infinity, 50),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(15),
+                              ),
+                            ),
+                            onPressed: () {
+                              _service.startGame(widget.roomId);
+                            },
+                            child: const Text(
+                              "START GAME VOOR IEDEREEN",
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
+                      ] else ...[
+                        if (gameState == 'playing')
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: nextGameId > 3 ? Colors.grey : primaryColor,
+                              minimumSize: const Size(double.infinity, 50),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(15),
+                              ),
+                            ),
+                            onPressed: nextGameId <= 3 ? () => _navigateToGame(nextGameId, nextLevel) : null,
+                            child: Text(
+                              nextGameId > 3 ? "KLAAR MET GAMES" : "SPEEL GAME $nextGameId - LEVEL $nextLevel",
+                              style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                      ],
+
+                      const SizedBox(height: 10),
+
+                      TextButton(
+                        onPressed: _leaveRoom,
+                        child: const Text(
+                          "Lobby verlaten",
+                          style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
                         ),
                       ),
-                  ] else ...[
-                    if (gameState == 'playing')
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: primaryColor,
-                          minimumSize: const Size(double.infinity, 50),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                        ),
-                        onPressed: _navigateToGame,
-                        child: const Text(
-                          "GA VERDER MET SPEL",
-                          style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
-                        ),
-                      )
-                    else
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: primaryColor,
-                          minimumSize: const Size(double.infinity, 50),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                        ),
-                        onPressed: () {
-                          _service.startGame(widget.roomId);
-                          _navigateToGame();
-                        },
-                        child: const Text(
-                          "START GAME",
-                          style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                  ],
-
-                  const SizedBox(height: 10),
-
-                  TextButton(
-                    onPressed: _leaveRoom,
-                    child: const Text(
-                      "Lobby verlaten",
-                      style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
-                    ),
+                    ],
                   ),
-                ],
-              ),
+                );
+              }
             );
           },
         ),

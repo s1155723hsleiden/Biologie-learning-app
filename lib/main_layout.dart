@@ -42,28 +42,44 @@ class MainLayoutState extends State<MainLayout> {
     super.dispose();
   }
 
-  void navigateToTab(int index) {
-    if (index == _selectedIndex) return;
+  void navigateToTab(int barIndex) {
+    int pageIndex = barIndex;
     
-    // Als we in een room zitten, mag je niet naar het spellen menu (index 2)
-    if (_isInRoom && index == 2) return;
+    // Corrigeer de index als de "Spellen" tab verborgen is
+    if (_isInRoom) {
+      if (barIndex >= 2) {
+        pageIndex = barIndex + 1;
+      }
+    }
 
+    if (pageIndex == _selectedIndex) return;
+    
     // Als we naar het scorebord gaan (index 0), verversen we de Key zodat hij opnieuw laadt
-    if (index == 0) {
+    if (pageIndex == 0) {
       setState(() {
         _leaderboardKey = UniqueKey();
       });
     }
 
     _pageController.animateToPage(
-      index,
+      pageIndex,
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeOutCubic,
     );
+
+    setState(() {
+      _selectedIndex = pageIndex;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    // Bereken de index voor de NavigationBar
+    int barSelectedIndex = _selectedIndex;
+    if (_isInRoom && _selectedIndex > 2) {
+      barSelectedIndex = _selectedIndex - 1;
+    }
+
     return Scaffold(
       backgroundColor: backgroundColor,
       appBar: AppBar(
@@ -101,7 +117,7 @@ class MainLayoutState extends State<MainLayout> {
         ],
       ),
       bottomNavigationBar: AppNavigationBar(
-        selectedIndex: _selectedIndex,
+        selectedIndex: barSelectedIndex,
         onDestinationSelected: navigateToTab,
         hideGames: _isInRoom,
       ),

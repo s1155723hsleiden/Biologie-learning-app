@@ -752,7 +752,8 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
     if (_score > 0) {
       await _leaderboardService.saveHighScore(_score, game: "Route");
       if (widget.roomId != null) {
-        await _roomService.updateScore(widget.roomId!, _score);
+        int completedLevel = widget.difficulty == "Makkelijk" ? 1 : 2;
+        await _roomService.updateScore(widget.roomId!, _score, gameId: 3, level: completedLevel);
       }
     }
   }

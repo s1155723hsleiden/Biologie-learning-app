@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 import '../const.dart';
 import 'minigame1/game_instructions_screen.dart';
+import 'minigame1/home_page.dart';
+import 'minigame2/development_game_screen.dart';
 import 'minigame3/minigame3_screen.dart';
 
 class DifficultyScreen extends StatefulWidget {
   final int gameId;
   final String? roomId;
+  final int? forcedLevel;
 
   const DifficultyScreen({
     super.key,
     required this.gameId,
     this.roomId,
+    this.forcedLevel,
   });
 
   @override
@@ -18,24 +22,49 @@ class DifficultyScreen extends StatefulWidget {
 }
 
 class _DifficultyScreenState extends State<DifficultyScreen> {
-  int selectedLevel = 1;
+  late int selectedLevel;
+
+  @override
+  void initState() {
+    super.initState();
+    selectedLevel = widget.forcedLevel ?? 1;
+  }
 
   void _startGame() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => widget.gameId == 3
-            ? Minigame3Screen(
-                difficulty: selectedLevel == 1 ? "Makkelijk" : "Gemiddeld",
-                roomId: widget.roomId,
-              )
-            : GameInstructionsScreen(
-                difficulty: selectedLevel == 1 ? "Makkelijk" : "Gemiddeld",
-                gameId: widget.gameId,
-                roomId: widget.roomId,
-              ),
-      ),
-    );
+    final String difficultyStr = selectedLevel == 1 ? "Makkelijk" : "Gemiddeld";
+
+    if (widget.gameId == 1) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => GameInstructionsScreen(
+            difficulty: difficultyStr,
+            gameId: widget.gameId,
+            roomId: widget.roomId,
+          ),
+        ),
+      );
+    } else if (widget.gameId == 2) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => DevelopmentGameScreen(
+            difficulty: difficultyStr,
+            roomId: widget.roomId,
+          ),
+        ),
+      );
+    } else if (widget.gameId == 3) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => Minigame3Screen(
+            difficulty: difficultyStr,
+            roomId: widget.roomId,
+          ),
+        ),
+      );
+    }
   }
 
   Map<String, String> getGameData(int gameId) {
@@ -57,7 +86,7 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
           "title": "Ontwikkelingsproces",
           "subtitle": "Van medicijn tot werking",
           "description": "Ontdek hoe een medicijn zich ontwikkelt!",
-          "explanation": "Hier komt uitleg voor game 2...",
+          "explanation": "Ontdek alle stappen van het proces, van het vinden van een doelwit tot het klinisch onderzoek bij patiënten.",
           "image": "assets/images/minigame1/pill.png",
         };
       case 3:
@@ -173,7 +202,6 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
 
             const SizedBox(height: 15),
 
-            // NOTICE (Disclaimer) - requested to be here when in a room
             if (widget.roomId != null)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 40),
@@ -230,41 +258,45 @@ class _DifficultyScreenState extends State<DifficultyScreen> {
 
   Widget _levelButton(int level, String imagePath) {
     final isSelected = selectedLevel == level;
+    final isLocked = widget.forcedLevel != null && widget.forcedLevel != level;
 
     return GestureDetector(
-      onTap: () {
+      onTap: isLocked ? null : () {
         setState(() {
           selectedLevel = level;
         });
       },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? primaryColor : primaryColor.withOpacity(0.7),
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.3),
-                    blurRadius: 5,
-                    offset: const Offset(0, 3),
-                  )
-                ]
-              : null,
-        ),
-        child: Row(
-          children: [
-            Text(
-              "Level $level",
-              style: const TextStyle(
-                color: textColor,
-                fontWeight: FontWeight.bold,
-                fontSize: 12,
+      child: Opacity(
+        opacity: isLocked ? 0.5 : 1.0,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+          decoration: BoxDecoration(
+            color: isSelected ? primaryColor : primaryColor.withOpacity(0.7),
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.3),
+                      blurRadius: 5,
+                      offset: const Offset(0, 3),
+                    )
+                  ]
+                : null,
+          ),
+          child: Row(
+            children: [
+              Text(
+                "Level $level",
+                style: const TextStyle(
+                  color: textColor,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Image.asset(imagePath, height: 20),
-          ],
+              const SizedBox(width: 8),
+              Image.asset(imagePath, height: 20),
+            ],
+          ),
         ),
       ),
     );

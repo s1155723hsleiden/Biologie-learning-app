@@ -215,7 +215,8 @@ class _DevelopmentGameScreenState extends State<DevelopmentGameScreen> {
     if (score > 0) {
       await _leaderboardService.saveHighScore(score, game: "Ontwikkeling");
       if (widget.roomId != null) {
-        await _roomService.updateScore(widget.roomId!, score);
+        int completedLevel = widget.difficulty == "Makkelijk" ? 1 : 2;
+        await _roomService.updateScore(widget.roomId!, score, gameId: 2, level: completedLevel);
       }
     }
   }

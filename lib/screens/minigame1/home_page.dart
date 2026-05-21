@@ -231,9 +231,13 @@ class _HomePageState extends State<HomePage> {
   void _saveProgress() async {
     if (score > 0) {
       await _leaderboardService.saveHighScore(score, game: "Medicijn Match");
-      if (widget.roomId != null) {
-        await _roomService.updateScore(widget.roomId!, score);
-      }
+    }
+  }
+
+  void _finishRoomGame() async {
+    if (widget.roomId != null && score > 0) {
+      int completedLevel = widget.difficulty == "Makkelijk" ? 1 : 2;
+      await _roomService.updateScore(widget.roomId!, score, gameId: 1, level: completedLevel);
     }
   }
 
@@ -247,6 +251,7 @@ class _HomePageState extends State<HomePage> {
         stopwatch.start();
       } else {
         isFinished = true;
+        _finishRoomGame();
       }
     });
   }
