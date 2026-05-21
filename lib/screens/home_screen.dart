@@ -7,9 +7,10 @@ import '../services/room_service.dart';
 
 class HomeScreen extends StatefulWidget {
   final VoidCallback? onGoToGames;
+  final VoidCallback? onRoomStatusChanged;
   final RoomService? roomService;
 
-  const HomeScreen({super.key, this.onGoToGames, this.roomService});
+  const HomeScreen({super.key, this.onGoToGames, this.onRoomStatusChanged, this.roomService});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -29,10 +30,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _checkCurrentRoom() async {
     final prefs = await SharedPreferences.getInstance();
+    final roomId = prefs.getString('current_room_id');
     setState(() {
-      _currentRoomId = prefs.getString('current_room_id');
+      _currentRoomId = roomId;
       _isLoading = false;
     });
+    if (widget.onRoomStatusChanged != null) {
+      widget.onRoomStatusChanged!();
+    }
   }
 
   @override
@@ -47,10 +52,15 @@ class _HomeScreenState extends State<HomeScreen> {
         body: LobbyContent(
           roomId: _currentRoomId!,
           roomService: _roomService,
-          onLeave: () {
+          onLeave: () async {
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.remove('current_room_id');
             setState(() {
               _currentRoomId = null;
             });
+            if (widget.onRoomStatusChanged != null) {
+              widget.onRoomStatusChanged!();
+            }
           },
         ),
       );
@@ -119,12 +129,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   await prefs.setString('current_room_id', cleanId);
 
                   if (!mounted) return;
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => RoomLobbyScreen(roomId: cleanId, roomService: _roomService),
-                    ),
-                  );
+                  // First update local state to show LobbyContent
+                  await _checkCurrentRoom();
                 },
               ),
             ],

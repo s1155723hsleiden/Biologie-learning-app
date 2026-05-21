@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../const.dart';
 import 'screens/home_screen.dart';
 import 'screens/game_menu_screen.dart';
@@ -16,6 +17,7 @@ class MainLayout extends StatefulWidget {
 class MainLayoutState extends State<MainLayout> {
   late int _selectedIndex;
   late PageController _pageController;
+  bool _isInRoom = false;
   
   Key _leaderboardKey = UniqueKey();
 
@@ -24,6 +26,14 @@ class MainLayoutState extends State<MainLayout> {
     super.initState();
     _selectedIndex = widget.initialIndex;
     _pageController = PageController(initialPage: _selectedIndex);
+    _checkRoomStatus();
+  }
+
+  Future<void> _checkRoomStatus() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      _isInRoom = prefs.getString('current_room_id') != null;
+    });
   }
 
   @override
@@ -35,6 +45,9 @@ class MainLayoutState extends State<MainLayout> {
   void navigateToTab(int index) {
     if (index == _selectedIndex) return;
     
+    // Als we in een room zitten, mag je niet naar het spellen menu (index 2)
+    if (_isInRoom && index == 2) return;
+
     // Als we naar het scorebord gaan (index 0), verversen we de Key zodat hij opnieuw laadt
     if (index == 0) {
       setState(() {
@@ -66,7 +79,7 @@ class MainLayoutState extends State<MainLayout> {
       ),
       body: PageView(
         controller: _pageController,
-        physics: const AlwaysScrollableScrollPhysics(),
+        physics: _isInRoom ? const NeverScrollableScrollPhysics() : const AlwaysScrollableScrollPhysics(),
         onPageChanged: (index) {
           if (index == 0) {
             setState(() {
@@ -79,7 +92,10 @@ class MainLayoutState extends State<MainLayout> {
         },
         children: [
           LeaderboardScreen(key: _leaderboardKey),
-          HomeScreen(onGoToGames: () => navigateToTab(2)),
+          HomeScreen(
+            onGoToGames: () => navigateToTab(2),
+            onRoomStatusChanged: () => _checkRoomStatus(),
+          ),
           const GameMenuScreen(),
           const ProfileScreen(),
         ],
@@ -87,6 +103,7 @@ class MainLayoutState extends State<MainLayout> {
       bottomNavigationBar: AppNavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: navigateToTab,
+        hideGames: _isInRoom,
       ),
     );
   }
@@ -95,11 +112,13 @@ class MainLayoutState extends State<MainLayout> {
 class AppNavigationBar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;
+  final bool hideGames;
 
   const AppNavigationBar({
     super.key,
     required this.selectedIndex,
     required this.onDestinationSelected,
+    this.hideGames = false,
   });
 
   @override
@@ -138,20 +157,21 @@ class AppNavigationBar extends StatelessWidget {
         height: 70,
         selectedIndex: selectedIndex,
         onDestinationSelected: onDestinationSelected,
-        destinations: const [
-          NavigationDestination(
+        destinations: [
+          const NavigationDestination(
             icon: Icon(Icons.bar_chart),
             label: "Scorebord",
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.home),
             label: "Thuis",
           ),
-          NavigationDestination(
-            icon: Icon(Icons.videogame_asset),
-            label: "Spellen",
-          ),
-          NavigationDestination(
+          if (!hideGames)
+            const NavigationDestination(
+              icon: Icon(Icons.videogame_asset),
+              label: "Spellen",
+            ),
+          const NavigationDestination(
             icon: Icon(Icons.person),
             label: "Profiel",
           ),

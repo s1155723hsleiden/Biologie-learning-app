@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../const.dart';
 import '../../services/leaderboard_service.dart';
 import '../../services/room_service.dart';
+import '../lobby_screen.dart';
 
 class Medicine {
   final String name;
@@ -48,7 +49,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   late final LeaderboardService _leaderboardService;
   late final RoomService _roomService;
-  
+
   int score = 0;
   int currentMedicineIndex = 0;
   bool showResult = false;
@@ -69,7 +70,7 @@ class _HomePageState extends State<HomePage> {
       category: 'Chem',
       explanationCorrect: "Ibuprofen wordt beschouwd als een chemisch geneesmiddel omdat het een synthetische verbinding is, ontwikkeld in een laboratorium, en geen natuurlijk product dat direct uit een plant of dier wordt gewonnen.",
       explanationWrongBio: "Omdat dit medicijn uit levende organismen of cellen komt (biotechnologie), hoort het bij biologisch. Een gewone chemische fabriek kan dit complexe eiwit niet zomaar namaken.",
-      explanationWrongChem: "Helemaal goed! Ibuprofen is inderdaad chemisch.", 
+      explanationWrongChem: "Helemaal goed! Ibuprofen is inderdaad chemisch.",
       explanationWrongAlt: "Jammer! Hoewel het uit de natuur komt, is het geen officieel geregistreerd medicijn. Er is geen hard wetenschappelijk bewijs dat dit middel de ziekte echt geneest of remt.",
     ),
     Medicine(
@@ -192,14 +193,14 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     _leaderboardService = widget.leaderboardService ?? LeaderboardService();
     _roomService = widget.roomService ?? RoomService();
-    
+
     // Selecteer medicijnen op basis van moeilijkheidsgraad
     if (widget.difficulty == "Gemiddeld") {
       medicines = List.from(_mediumMedicines);
     } else {
       medicines = List.from(_easyMedicines);
     }
-    
+
     medicines.shuffle();
     currentMedicine = medicines[currentMedicineIndex];
     stopwatch.start();
@@ -223,7 +224,7 @@ class _HomePageState extends State<HomePage> {
         if (choice == 'Alt') currentExplanation = currentMedicine.explanationWrongAlt;
       }
     });
-    
+
     _saveProgress();
   }
 
@@ -259,6 +260,21 @@ class _HomePageState extends State<HomePage> {
         stopwatch.start();
       }
     });
+  }
+
+  void _goBackToLobby() {
+    if (widget.roomId != null) {
+      // Navigeer echt terug naar de lobby door de stack op te schonen
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (_) => RoomLobbyScreen(roomId: widget.roomId!),
+        ),
+        (route) => route.isFirst,
+      );
+    } else {
+      Navigator.pop(context);
+    }
   }
 
   @override
@@ -338,7 +354,7 @@ class _HomePageState extends State<HomePage> {
                             ),
                             const SizedBox(height: 20),
                             _buildInfoCard(),
-                            const SizedBox(height: 10), 
+                            const SizedBox(height: 10),
                           ],
                         ),
                       ),
@@ -419,7 +435,7 @@ class _HomePageState extends State<HomePage> {
               ),
               const SizedBox(height: 15),
               ElevatedButton(
-                onPressed: () => Navigator.pop(context),
+                onPressed: _goBackToLobby,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF1D49A6), // Blue button
                   minimumSize: const Size(double.infinity, 50),
@@ -427,9 +443,9 @@ class _HomePageState extends State<HomePage> {
                     borderRadius: BorderRadius.circular(15),
                   ),
                 ),
-                child: const Text(
-                  "Terug naar minigames",
-                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                child: Text(
+                  widget.roomId != null ? "Terug naar lobby" : "Terug naar minigames",
+                  style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -536,15 +552,15 @@ class _HomePageState extends State<HomePage> {
             ),
             const SizedBox(height: 40),
             ElevatedButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: _goBackToLobby,
               style: ElevatedButton.styleFrom(
                 backgroundColor: primaryColor,
                 padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               ),
-              child: const Text(
-                "Terug naar de minigames",
-                style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+              child: Text(
+                widget.roomId != null ? "Terug naar lobby" : "Terug naar de minigames",
+                style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
               ),
             ),
           ],

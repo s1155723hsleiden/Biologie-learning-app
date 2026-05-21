@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../../const.dart';
 import '../../services/leaderboard_service.dart';
 import '../../services/room_service.dart';
+import '../lobby_screen.dart';
 import 'minigame3_question_screen.dart';
 
 class Minigame3Screen extends StatefulWidget {
@@ -57,6 +58,20 @@ class _Minigame3ScreenState extends State<Minigame3Screen> {
         stopwatch.start();
       }
     });
+  }
+
+  void _goBackToLobby() {
+    if (widget.roomId != null) {
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (_) => RoomLobbyScreen(roomId: widget.roomId!),
+        ),
+        (route) => route.isFirst,
+      );
+    } else {
+      Navigator.pop(context);
+    }
   }
 
   @override
@@ -133,6 +148,7 @@ class _Minigame3ScreenState extends State<Minigame3Screen> {
                       initialQuestionIndex: 0,
                       currentScore: score,
                       difficulty: widget.difficulty,
+                      roomId: widget.roomId,
                     )),
                   );
                 }),
@@ -194,6 +210,7 @@ class _Minigame3ScreenState extends State<Minigame3Screen> {
                           initialQuestionIndex: 3,
                           currentScore: score,
                           difficulty: widget.difficulty,
+                          roomId: widget.roomId,
                         )),
                       );
                     }),
@@ -249,6 +266,7 @@ class _Minigame3ScreenState extends State<Minigame3Screen> {
                       initialQuestionIndex: 6,
                       currentScore: score,
                       difficulty: widget.difficulty,
+                      roomId: widget.roomId,
                     )),
                   );
                 }),
@@ -302,6 +320,7 @@ class _Minigame3ScreenState extends State<Minigame3Screen> {
                       initialQuestionIndex: 9,
                       currentScore: score,
                       difficulty: widget.difficulty,
+                      roomId: widget.roomId,
                     )),
                   );
                 }),
@@ -387,13 +406,16 @@ class _Minigame3ScreenState extends State<Minigame3Screen> {
               ),
               const SizedBox(height: 15),
               ElevatedButton(
-                onPressed: () => Navigator.pop(context),
+                onPressed: _goBackToLobby,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF1D49A6),
                   minimumSize: const Size(double.infinity, 50),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
                 ),
-                child: const Text("Terug naar minigames", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                child: Text(
+                  widget.roomId != null ? "Terug naar lobby" : "Terug naar minigames",
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                ),
               ),
             ],
           ),

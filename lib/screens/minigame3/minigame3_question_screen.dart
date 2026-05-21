@@ -4,6 +4,7 @@ import 'dart:ui';
 import '../../const.dart';
 import '../../services/leaderboard_service.dart';
 import '../../services/room_service.dart';
+import '../lobby_screen.dart';
 import 'minigame3_screen.dart';
 
 class QuestionData {
@@ -85,6 +86,20 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
         _stopwatch.start();
       }
     });
+  }
+
+  void _goBackToLobby() {
+    if (widget.roomId != null) {
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (_) => RoomLobbyScreen(roomId: widget.roomId!),
+        ),
+        (route) => route.isFirst,
+      );
+    } else {
+      Navigator.pop(context);
+    }
   }
 
   final List<QuestionData> _questionsLevel1 = [
@@ -904,15 +919,15 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
             ),
             const SizedBox(height: 40),
             ElevatedButton(
-              onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+              onPressed: _goBackToLobby,
               style: ElevatedButton.styleFrom(
                 backgroundColor: primaryColor,
                 padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               ),
-              child: const Text(
-                "Terug naar de minigames",
-                style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+              child: Text(
+                widget.roomId != null ? "Terug naar lobby" : "Terug naar de minigames",
+                style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
               ),
             ),
           ],
@@ -1114,13 +1129,16 @@ class _Minigame3QuestionScreenState extends State<Minigame3QuestionScreen> {
               ),
               const SizedBox(height: 15),
               ElevatedButton(
-                onPressed: () => Navigator.pop(context),
+                onPressed: _goBackToLobby,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF1D49A6),
                   minimumSize: const Size(double.infinity, 50),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
                 ),
-                child: const Text("Terug naar minigames", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                child: Text(
+                  widget.roomId != null ? "Terug naar lobby" : "Terug naar minigames",
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                ),
               ),
             ],
           ),
