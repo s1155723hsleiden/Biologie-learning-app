@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -5,70 +6,95 @@ import '../services/room_service.dart';
 import '../const.dart';
 import 'difficulty_screen.dart';
 import 'profile_screen.dart';
+import 'leaderboard_screen.dart';
 
-class RoomLobbyScreen extends StatelessWidget {
+class RoomLobbyScreen extends StatefulWidget {
   final String roomId;
   final RoomService? roomService;
 
   const RoomLobbyScreen({super.key, required this.roomId, this.roomService});
 
   @override
+  State<RoomLobbyScreen> createState() => _RoomLobbyScreenState();
+}
+
+class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
+  late int _selectedIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    // We starten standaard op de Lobby-tab (index 1 in de nieuwe volgorde)
+    _selectedIndex = 1;
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: backgroundColor,
       appBar: AppBar(
-        title: const Text("Lobby", style: TextStyle(color: textColor)),
+        title: Image.asset('assets/images/header_logo.png', height: 35),
         backgroundColor: secondaryColor,
-        iconTheme: const IconThemeData(color: textColor),
+        elevation: 0,
         centerTitle: true,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.person, color: textColor),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const ProfileScreen()),
-              );
-            },
-          ),
+        automaticallyImplyLeading: false,
+      ),
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: [
+          const LeaderboardScreen(), // Scorebord teruggebracht
+          LobbyContent(roomId: widget.roomId, roomService: widget.roomService),
+          const ProfileScreen(),
         ],
       ),
-      drawer: Drawer(
-        backgroundColor: backgroundColor,
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            DrawerHeader(
-              decoration: const BoxDecoration(
-                color: secondaryColor,
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Image.asset('assets/images/header_logo.png', height: 40),
-                  const SizedBox(height: 10),
-                  const Text(
-                    "Menu",
-                    style: TextStyle(color: textColor, fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                ],
-              ),
+      bottomNavigationBar: NavigationBarTheme(
+        data: NavigationBarThemeData(
+          backgroundColor: secondaryColor,
+          indicatorColor: Colors.green, // Styling van het oude menu (MainLayout)
+          labelTextStyle: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              );
+            }
+            return const TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+            );
+          }),
+          iconTheme: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return const IconThemeData(color: Colors.black);
+            }
+            return const IconThemeData(color: Colors.white);
+          }),
+        ),
+        child: NavigationBar(
+          height: 70,
+          selectedIndex: _selectedIndex,
+          onDestinationSelected: (index) {
+            setState(() {
+              _selectedIndex = index;
+            });
+          },
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.bar_chart),
+              label: 'Scorebord',
             ),
-            ListTile(
-              leading: const Icon(Icons.person, color: headingColor),
-              title: const Text("Mijn Profiel", style: TextStyle(color: headingColor)),
-              onTap: () {
-                Navigator.pop(context); // Sluit drawer
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const ProfileScreen()),
-                );
-              },
+            NavigationDestination(
+              icon: Icon(Icons.home),
+              label: 'Lobby',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.person),
+              label: 'Profiel',
             ),
           ],
         ),
       ),
-      body: LobbyContent(roomId: roomId, roomService: roomService),
     );
   }
 }
@@ -93,19 +119,50 @@ class LobbyContent extends StatefulWidget {
 
 class _LobbyContentState extends State<LobbyContent> {
   late final RoomService _service;
+  StreamSubscription<DocumentSnapshot>? _roomSubscription;
 
   @override
   void initState() {
     super.initState();
     _service = widget.roomService ?? RoomService();
+    _startRoomListener();
   }
 
-  Future<void> _leaveRoom() async {
+  void _startRoomListener() {
+    // Luister of de kamer nog bestaat. Als de host de sessie beëindigt (kamer verwijdert),
+    // worden alle spelers automatisch teruggestuurd.
+    _roomSubscription = _service.roomStream(widget.roomId).listen((snapshot) {
+      if (!snapshot.exists && mounted) {
+        if (widget.onLeave != null) {
+          widget.onLeave!();
+        } else {
+          Navigator.of(context).popUntil((route) => route.isFirst);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("De host heeft de sessie beëindigd.")),
+          );
+        }
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _roomSubscription?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _handleExit(bool isHost) async {
+    final String title = isHost ? "Sessie beëindigen?" : "Lobby verlaten?";
+    final String content = isHost 
+        ? "Weet je zeker dat je de sessie wilt beëindigen? Iedereen wordt uit de lobby verwijderd."
+        : "Weet je zeker dat je deze lobby wilt verlaten?";
+    final String confirmLabel = isHost ? "Eindig sessie" : "Verlaten";
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text("Lobby verlaten?"),
-        content: const Text("Weet je zeker dat je deze lobby wilt verlaten?"),
+        title: Text(title),
+        content: Text(content),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -113,14 +170,19 @@ class _LobbyContentState extends State<LobbyContent> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text("Verlaten", style: TextStyle(color: Colors.red)),
+            child: Text(confirmLabel, style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),
     );
 
     if (confirmed == true) {
-      await _service.leaveRoom(widget.roomId);
+      if (isHost) {
+        await _service.deleteRoom(widget.roomId);
+      } else {
+        await _service.leaveRoom(widget.roomId);
+      }
+      
       if (mounted) {
         if (widget.onLeave != null) {
           widget.onLeave!();
@@ -306,10 +368,10 @@ class _LobbyContentState extends State<LobbyContent> {
                       const SizedBox(height: 10),
 
                       TextButton(
-                        onPressed: _leaveRoom,
-                        child: const Text(
-                          "Lobby verlaten",
-                          style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+                        onPressed: () => _handleExit(isHost),
+                        child: Text(
+                          isHost ? "Eindig sessie" : "Lobby verlaten",
+                          style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
                         ),
                       ),
                     ],

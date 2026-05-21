@@ -113,6 +113,15 @@ class RoomService {
     await prefs.remove('current_room_id');
   }
 
+  Future<void> deleteRoom(String roomId) async {
+    final normalizedId = roomId.trim().toUpperCase();
+    await _firestore.collection('rooms').doc(normalizedId).delete();
+    
+    // Verwijder ook de kamer-ID uit SharedPreferences voor de host
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('current_room_id');
+  }
+
   Stream<QuerySnapshot> playersStream(String roomId) {
     return _firestore
         .collection('rooms')
